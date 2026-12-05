@@ -101,3 +101,53 @@ Storing a value on every row that needs it, instead of once in a table of its ow
 ### snowflake schema
 A star whose dimensions are split into more tables, so some dimensions join to other dimensions.
 *Thara example:* Move department into its own table, and the question by department needs 2 joins instead of 1.
+
+## Day 3
+
+### data profiling
+Counting what a file holds before you change it: blanks, repeated rows, spellings and values outside the rules.
+*Thara example:* Profiling `enrollments_raw.csv` finds 78 rows, 6 blank emails and 8 spellings of the semester.
+
+### data quality dimension
+A named kind of wrongness that can be counted. The six are completeness, uniqueness, consistency, timeliness, validity and accuracy.
+*Thara example:* Consistency counts the semester's 8 spellings, and validity counts the one grade Z.
+
+### business key
+The columns that name one real event in the business. For an enrollment, they come from the grain.
+*Thara example:* `student_id`, `course_id`, `semester` and `academic_year` together name one enrollment.
+
+### deduplication
+Removing every row that repeats an event another row already records, by comparing the business key.
+*Thara example:* Deduplicating on the four grain columns turns 78 rows into 73.
+
+### exact copy
+A row that matches another row in every column except its own id.
+*Thara example:* The raw file holds 2 exact copies. `df.duplicated()` with no subset finds 0, because each copy has its own `enrollment_id`.
+
+### standardisation
+Writing every value of a column one agreed way: one spelling, one case and one date form.
+*Thara example:* Sem 1, S1 and 1 all become Semester 1, so the semester has 2 values instead of 8.
+
+### integration
+Bringing data from two or more sources together on a shared key, so each row carries what every source knows.
+*Thara example:* Joining `student_registry.csv` on `student_id` adds campus and programme to each enrollment.
+
+### fan-out
+A join that copies rows, because a key appears more than once on the lookup side.
+*Thara example:* Student 3001 is in the registry twice, so a join turns 73 enrollments into 77.
+
+### unknown member
+The value Unknown, written where a source has no data instead of leaving the cell empty, so the row stays in every report.
+*Thara example:* 11 enrollments have no registry row, so their campus is written Unknown.
+
+### sentinel value
+A fake value that a system writes to mean "not known", such as a date nobody could have.
+*Thara example:* The registry gives student 3010 the date of birth 1899-01-01. The pipeline clears it.
+
+### derived field
+A new column computed from columns the data already has.
+*Thara example:* `term_label` joins the semester and the academic year, such as Semester 1 2024/2025.
+
+### conformed dataset
+A dataset that follows one set of rules for every value and key, ready to load into the warehouse.
+*Thara example:* `enrollments_conformed.csv` has 73 rows and 24 columns, one row per enrollment.

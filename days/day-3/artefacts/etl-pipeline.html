@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETL pipeline explorer</title>
+<meta name="description" content="Follow the 78 rows of the Thara Institute's enrollment extract through profile, standardise, deduplicate, join and derive, to the 73 rows of the conformed file.">
+<link rel="stylesheet" href="../../../assets/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--navy);font-family:var(--font-body);font-size:1.0625rem;line-height:1.55}
+header{background:var(--navy);color:var(--white);padding:1rem 1.1rem 1.1rem}
+header .eyebrow{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--grey);text-transform:uppercase}
+header h1{margin:.2rem 0 0;font-size:1.5rem;line-height:1.25}
+.bars{display:flex;gap:.3rem;margin-top:.6rem}.bars span{display:block;height:.35rem;border-radius:2px}
+.bars span:first-child{width:3rem;background:var(--turquoise-tint)}.bars span:last-child{width:1.5rem;background:var(--turquoise)}
+main{max-width:64rem;margin:0 auto;padding:1.1rem}
+p{margin:.4rem 0 .8rem}
+code{font-family:var(--font-code);overflow-wrap:anywhere}
+ol.stages{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.4rem;grid-template-columns:repeat(2,1fr)}
+@media (min-width:44rem){ol.stages{grid-template-columns:repeat(6,1fr)}}
+ol.stages button{width:100%;min-height:44px;font:inherit;font-size:.95rem;font-weight:700;color:var(--navy);background:var(--white);border:2px solid var(--silver);border-radius:10px;padding:.4rem .5rem;cursor:pointer;text-align:left}
+ol.stages button .n{display:block;font-size:.75rem;letter-spacing:.08em;color:var(--ink-muted)}
+ol.stages button[aria-current="step"]{border-color:var(--turquoise-deep);background:var(--turquoise-wash)}
+ol.stages button:focus-visible,.nav button:focus-visible,.picks label:focus-within{outline:3px solid var(--turquoise-deep);outline-offset:2px}
+.view{display:grid;gap:1rem}
+@media (min-width:52rem){.view{grid-template-columns:3fr 2fr}}
+.panel{background:var(--white);border:1px solid var(--hairline);border-radius:14px;padding:1rem;min-width:0}
+.panel h2{margin:0 0 .5rem;font-size:1.25rem}
+.label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--ink-muted);margin:.6rem 0 .3rem}
+.big{font-size:2rem;font-weight:700;line-height:1.1;margin:.1rem 0 .4rem}
+.meter{height:1.4rem;background:var(--paper);border:1px solid var(--silver);border-radius:6px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--turquoise)}
+.meter.bad span{background:var(--signal-coral)}
+.scale{display:flex;justify-content:space-between;font-size:.9rem;color:var(--ink-muted)}
+ul.counts{margin:0;padding:0;list-style:none}
+ul.counts li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.1rem .8rem;border-bottom:1px solid var(--hairline);padding:.35rem 0}
+ul.counts li b{text-align:right;margin-left:auto}
+pre{margin:0;background:var(--navy-deep);color:var(--turquoise-wash);border-radius:10px;padding:.7rem .8rem;font-family:var(--font-code);font-size:.95rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+fieldset{border:0;margin:.6rem 0 0;padding:0}
+legend{font-weight:700;margin-bottom:.4rem}
+.picks{display:grid;gap:.4rem}
+.picks label{display:flex;gap:.6rem;align-items:flex-start;min-height:44px;background:var(--paper);border:2px solid var(--silver);border-radius:10px;padding:.5rem .7rem;cursor:pointer}
+.picks input{margin-top:.3rem;width:1.1rem;height:1.1rem;flex:none;accent-color:var(--turquoise-deep)}
+.picks label:has(input:checked){border-color:var(--turquoise-deep);background:var(--turquoise-wash)}
+.notice{margin:.8rem 0 0;background:var(--white);border:1px solid var(--hairline);border-left:6px solid var(--turquoise-deep);border-radius:10px;padding:.7rem .9rem}
+.notice.bad{border-left-color:var(--signal-coral)}
+.notice strong{display:block}
+.nav{display:flex;gap:.6rem;justify-content:space-between;margin:1rem 0}
+.nav button{min-height:44px;min-width:8rem;font:inherit;font-weight:700;color:var(--navy);background:var(--turquoise);border:0;border-radius:10px;padding:.5rem 1rem;cursor:pointer}
+.nav button:disabled{background:var(--hairline);color:var(--ink-muted);cursor:default}
+footer{max-width:64rem;margin:0 auto;padding:0 1.1rem 1.5rem;font-size:.9rem;color:var(--ink-muted)}
+@media print{.nav,ol.stages{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <span class="eyebrow">Day 3 visual</span>
+  <h1>ETL pipeline explorer</h1>
+  <div class="bars" aria-hidden="true"><span></span><span></span></div>
+</header>
+<main>
+  <p>The registration system's extract, <code>enrollments_raw.csv</code>, has 78 rows. The conformed file that Day 4 loads has 73. Step through the pipeline and watch the row count at each stage. At the join, try the two wrong joins too.</p>
+  <ol class="stages" id="stages" aria-label="Stages of the pipeline"></ol>
+  <div class="view" aria-live="polite">
+    <section class="panel" aria-labelledby="h-stage">
+      <h2 id="h-stage"></h2>
+      <p id="what"></p>
+      <span class="label">Rows after this stage</span>
+      <p class="big" id="rows"></p>
+      <div class="meter" id="meter" role="img"><span id="fill"></span></div>
+      <div class="scale" aria-hidden="true"><span>0</span><span>78 rows</span></div>
+      <div id="joinbox" hidden>
+        <fieldset>
+          <legend>Choose the join</legend>
+          <div class="picks" id="picks"></div>
+        </fieldset>
+      </div>
+      <p class="notice" id="notice"></p>
+    </section>
+    <section class="panel" aria-labelledby="h-counts">
+      <h2 id="h-counts">What you count here</h2>
+      <ul class="counts" id="counts"></ul>
+      <span class="label">The code, from the lab sheet</span>
+      <pre id="code"></pre>
+    </section>
+  </div>
+  <div class="nav"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+  <p>Every count on this page was produced by running the lab's code on the two published files.</p>
+</main>
+<footer>The Thara Institute of Computing is fictional. Code on this page is shared under the MIT licence.</footer>
+<script type="application/json" id="data">
+{
+ "total": 78,
+ "stages": [
+  {"id": "extract", "name": "Extract", "rows": 78,
+   "what": "Two files arrive, and you read every column as text, so pandas changes nothing before you have looked.",
+   "counts": [["enrollments_raw.csv", "78 rows, 15 columns"], ["student_registry.csv", "22 rows, 6 columns"]],
+   "code": "raw = pd.read_csv(\"enrollments_raw.csv\", dtype=str, keep_default_na=False)\nregistry = pd.read_csv(\"student_registry.csv\", dtype=str, keep_default_na=False)\nprint(raw.shape, registry.shape)",
+   "notice": "Nothing has changed yet. The extract looks fine, and that is the problem: you cannot see what is wrong without counting."},
+  {"id": "profile", "name": "Profile", "rows": 78,
+   "what": "You count what is wrong, dimension by dimension. Profiling changes nothing, so every count is your before-cleaning evidence.",
+   "counts": [["Blank emails", "6"], ["Blank grades", "18: 14 allowed, 4 missing"], ["Repeated enrollments", "5"], ["Semester spellings", "8"], ["Grade Z", "1"], ["Credits outside 15 or 20", "2"]],
+   "code": "(raw == \"\").sum()\nraw.duplicated(subset=GRAIN_COLS).sum()",
+   "notice": "Still 78 rows. A profile measures the file as it arrived."},
+  {"id": "standardise", "name": "Standardise", "rows": 78,
+   "what": "You write each value one agreed way: one spelling of the semester, one date form, one case for names and emails.",
+   "counts": [["Semester spellings", "8 become 2"], ["Date forms", "3 become 1"], ["Dates that do not exist", "1, repaired to 2024-02-01"], ["Grade b", "becomes B"]],
+   "code": "df[\"semester\"] = df[\"semester\"].str.strip().str.lower().map(SEM_MAP)\ndf[\"enrollment_date\"] = df[\"enrollment_date\"].apply(parse_date)",
+   "notice": "Still 78 rows. Standardising rewrites values. It never removes a row."},
+  {"id": "deduplicate", "name": "Deduplicate", "rows": 73,
+   "what": "You remove every row that repeats an enrollment, using the four grain columns as the business key.",
+   "counts": [["Rows before", "78"], ["Exact copies", "2"], ["Copies with another lecturer", "2"], ["Copy with another case", "1"], ["Rows after", "73"]],
+   "code": "df = df.drop_duplicates(subset=GRAIN_COLS, keep=\"first\").reset_index(drop=True)",
+   "notice": "78 rows become 73. The grain sentence from Day 2 is the argument you pass to subset."},
+  {"id": "join", "name": "Join", "rows": 73, "join": true,
+   "what": "You add each student's campus and programme from the registry, joined on student_id. Count the rows before and after.",
+   "counts": [["Rows in", "73"], ["Registry rows", "22"], ["Students in the registry twice", "1: student 3001"], ["Students with no registry row", "3, with 11 enrollments"]],
+   "code": "",
+   "notice": ""},
+  {"id": "derive", "name": "Derive and save", "rows": 73,
+   "what": "You clear the registry's fake values, write Unknown where it has no row, add new columns and save. Nothing is aggregated.",
+   "counts": [["Sentinel date of birth cleared", "student 3010"], ["Sentinel entry year 0 cleared", "student 3011"], ["Campus written Unknown", "11"], ["Columns in the saved file", "24"], ["Rows in the saved file", "73"]],
+   "code": "final_out.to_csv(\"enrollments_conformed.csv\", index=False)\nprint(pd.read_csv(\"enrollments_conformed.csv\").shape)",
+   "notice": "73 rows and 24 columns: enrollments_conformed.csv, the file Day 4 loads."}
+ ],
+ "joins": [
+  {"id": "right", "label": "Deduplicate the registry, then left join", "rows": 73, "good": true,
+   "code": "reg_dedup = reg.drop_duplicates(subset=\"student_id\", keep=\"first\")\nmerged = df.merge(reg_dedup, on=\"student_id\", how=\"left\")\nprint(len(df), \"->\", len(merged))",
+   "notice": "73 rows in, 73 rows out. Every enrollment arrives once: with its campus, or later with Unknown."},
+  {"id": "fanout", "label": "Left join on the registry as it arrived", "rows": 77, "good": false,
+   "code": "merged = df.merge(reg, on=\"student_id\", how=\"left\")\nprint(len(df), \"->\", len(merged))",
+   "notice": "73 rows in, 77 rows out, and no error. Student 3001 is in the registry twice, so that student's 4 enrollments were copied."},
+  {"id": "inner", "label": "Deduplicate the registry, then inner join", "rows": 62, "good": false,
+   "code": "merged = df.merge(reg_dedup, on=\"student_id\", how=\"inner\")\nprint(len(df), \"->\", len(merged))",
+   "notice": "73 rows in, 62 rows out, and no error. The 11 enrollments of 3 students with no registry row are gone."}
+ ]
+}
+</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var at = 0, join = "right";
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  var list = $("stages");
+  D.stages.forEach(function (s, i) {
+    var li = el("li"), b = el("button");
+    b.type = "button";
+    b.appendChild(el("span", "n", "Stage " + (i + 1)));
+    b.appendChild(document.createTextNode(s.name));
+    b.addEventListener("click", function () { at = i; show(); });
+    li.appendChild(b); list.appendChild(li);
+  });
+  var picks = $("picks");
+  D.joins.forEach(function (j) {
+    var lab = el("label"), inp = el("input");
+    inp.type = "radio"; inp.name = "join"; inp.value = j.id; inp.checked = j.id === join;
+    inp.addEventListener("change", function () { join = j.id; show(); });
+    lab.appendChild(inp); lab.appendChild(el("span", "", j.label)); picks.appendChild(lab);
+  });
+  function show() {
+    var s = D.stages[at], j = null;
+    if (s.join) { j = D.joins.filter(function (x) { return x.id === join; })[0]; }
+    var rows = j ? j.rows : s.rows, good = j ? j.good : true;
+    Array.prototype.forEach.call(list.querySelectorAll("button"), function (b, i) {
+      if (i === at) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+    });
+    $("h-stage").textContent = "Stage " + (at + 1) + ": " + s.name;
+    $("what").textContent = s.what;
+    $("rows").textContent = rows + " rows";
+    $("fill").style.width = Math.min(100, rows / D.total * 100) + "%";
+    $("meter").className = "meter" + (good ? "" : " bad");
+    $("meter").setAttribute("aria-label", rows + " of the 78 rows of the extract");
+    $("joinbox").hidden = !s.join;
+    var n = $("notice");
+    n.className = "notice" + (good ? "" : " bad");
+    n.textContent = "";
+    n.appendChild(el("strong", "", good ? "What this stage did" : "A fault: the row count changed"));
+    n.appendChild(document.createTextNode(j ? j.notice : s.notice));
+    var c = $("counts"); c.textContent = "";
+    s.counts.forEach(function (p) { var li = el("li"); li.appendChild(el("span", "", p[0])); li.appendChild(el("b", "", p[1])); c.appendChild(li); });
+    $("code").textContent = j ? j.code : s.code;
+    $("prev").disabled = at === 0;
+    $("next").disabled = at === D.stages.length - 1;
+  }
+  $("prev").addEventListener("click", function () { if (at > 0) { at--; show(); } });
+  $("next").addEventListener("click", function () { if (at < D.stages.length - 1) { at++; show(); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight" && at < D.stages.length - 1) { at++; show(); }
+    if (e.key === "ArrowLeft" && at > 0) { at--; show(); }
+  });
+  show();
+})();
+</script>
+</body>
+</html>

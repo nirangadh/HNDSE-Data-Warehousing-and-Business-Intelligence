@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="hndse-dwbi-site">
+<title>Lab 3: Cleanse and integrate | Data Warehousing and Business Intelligence</title>
+<meta name="author" content="Niranga Dharmaratna">
+<meta name="description" content="Day 3 lab sheet: Cleanse and integrate. You profile the enrollment extract, remove its repeated enrollments, join the admissions registry and save...">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-3/lab.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Data Warehousing and Business Intelligence">
+<meta property="og:title" content="Lab 3: Cleanse and integrate">
+<meta property="og:description" content="Day 3 lab sheet: Cleanse and integrate. You profile the enrollment extract, remove its repeated enrollments, join the admissions registry and save...">
+<meta property="og:url" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-3/lab.html">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Dean, the Registrar and the Head of Computing of the Thara Institute of Computing at a whiteboard, with two students.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","author":{"@type":"Person","affiliation":{"@type":"Organization","name":"School of Computing & Engineering, National Institute of Business Management"},"name":"Niranga Dharmaratna"},"description":"Day 3 lab sheet: Cleanse and integrate. You profile the enrollment extract, remove its repeated enrollments, join the admissions registry and save...","inLanguage":"en-GB","isAccessibleForFree":true,"isPartOf":{"@id":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/#course","@type":"Course","name":"Data Warehousing and Business Intelligence","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/"},"learningResourceType":"Lab sheet","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","name":"Lab 3: Cleanse and integrate","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-3/lab.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/","name":"Data Warehousing and Business Intelligence","position":1},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-3/","name":"Day 3","position":2},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-3/lab.html","name":"Lab 3: Cleanse and integrate","position":3}]}</script>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="wrap"><div><p class="eyebrow"><a href="../../index.html">Data Warehousing and Business Intelligence | Level 4</a></p><h1>Cleanse and integrate</h1><p class="sub">Day 3, lab sheet</p><div class="bars" aria-hidden="true"><i></i><i></i></div></div></div></header>
+<main id="main">
+<div class="wrap prose">
+<div class="meta"><span class="badge" title="Learning outcome 2">LO2</span><span class="badge" title="Learning outcome 3">LO3</span><span class="chip">You build: component 4</span></div>
+<p>You profile the enrollment extract, remove its repeated enrollments, join the admissions registry and save one conformed file, with no row invented or lost.</p>
+<div class="table-wrap"><table class="meta-table">
+
+<tbody>
+<tr>
+<td>Learning outcomes</td>
+<td>LO2, LO3</td>
+</tr>
+<tr>
+<td>You build</td>
+<td>component 4, Conformed enrollment file</td>
+</tr>
+<tr>
+<td>Input</td>
+<td><code>enrollments_raw.csv</code> and <code>student_registry.csv</code>, in <code>days\day-3\data</code></td>
+</tr>
+<tr>
+<td>Today's deliverable</td>
+<td>cleaned, integrated, transformed dataset ready to load</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<p>You work in your own folder, <code>work\day-3</code>, never in <code>days</code>. A new download of the module files replaces everything in <code>days</code>, so a notebook you change there would be lost.</p>
+<ol>
+<li><strong>Check your setup.</strong> Double-click <code>setup\0_check_setup.bat</code>. <span class="expect"><b class="expect-label">You should see</b> every line says PASS, including the pandas line and the lines for <code class="long">days\day-3\data\enrollments_raw.csv</code> and <code class="long">days\day-3\data\student_registry.csv</code>. If a line says FAIL, do what it says, then run the check again.</span></li>
+<li><strong>Make your Day 3 folder.</strong> In File Explorer, open your kit folder, then the folder <code>work</code>. If there is no <code>work</code> folder, double-click <code class="long">setup\3_start_jupyter.bat</code> once, then close its window: it makes <code>work</code>. Press Ctrl+Shift+N to make a new folder, type <code>day-3</code>, and press Enter. <span class="expect"><b class="expect-label">You should see</b> an empty folder, <code>work\day-3</code>.</span></li>
+<li><strong>Copy the two data files.</strong> Open <code>days\day-3\data</code>. Press Ctrl+A to select both files, then Ctrl+C to copy them. Open <code>work\day-3</code> and press Ctrl+V. Copy the files, never move them: the setup check needs the originals. <span class="expect"><b class="expect-label">You should see</b> <code>enrollments_raw.csv</code> and <code>student_registry.csv</code> in <code>work\day-3</code>, and still in <code>days\day-3\data</code>. Windows may hide the ending .csv: the files are the same.</span></li>
+<li><strong>Copy the skeleton notebook.</strong> Open <code>days\day-3\notebooks</code>. Click <code>d3_etl_skeleton.ipynb</code>, press Ctrl+C, open <code>work\day-3</code> and press Ctrl+V. Work only in this copy. Windows may hide the ending .ipynb, too. <span class="expect"><b class="expect-label">You should see</b> three files in <code>work\day-3</code>.</span></li>
+<li><strong>Start Jupyter and open the notebook.</strong> Double-click <code class="long">setup\3_start_jupyter.bat</code>, and keep its window open. In the file list on the left of the browser, double-click <code>day-3</code>, then <code>d3_etl_skeleton.ipynb</code>. If Jupyter asks you to select a kernel, choose <strong>Python 3 (ipykernel)</strong>. <span class="expect"><b class="expect-label">You should see</b> the notebook opens, and the file list shows the three files.</span></li>
+</ol>
+<figure class="art"><svg aria-labelledby="jrn-t jrn-d" class="art-narrow" role="img" style="--art-vbw:320px" viewbox="0 0 320 441.6"><title id="jrn-t">Where the Day 3 files go</title><desc id="jrn-d">Copy, never move, the two CSV files from days\day-3\data and the skeleton notebook from days\day-3\notebooks into work\day-3. The notebook saves enrollments_conformed.csv there, beside them. Day 4 copies that file into its own folder.</desc><rect fill="#FFFFFF" height="441.6" width="320"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="160" y="22">Where the Day 3 files go</text><rect fill="#FBF7F0" height="81.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="46.1"></rect><text class="art-title" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="71.1">days\day-3\data</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="90.6">enrollments_raw.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="110.1">student_registry.csv</text><rect fill="#FBF7F0" height="61.5" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="135.1"></rect><text class="art-title" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="160.1">days\day-3\notebooks</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="179.6">d3_etl_skeleton.ipynb</text><path d="M160 204.6 L160 230.6" stroke="#2B1D12" stroke-width="2.5"></path><path d="M160 230.6 L164.8 220.7 L155.2 220.7 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="173" y="223.6">copy, never move</text><rect fill="#EB5600" height="141.5" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="236.6"></rect><text class="art-title" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="261.6">work\day-3</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="281.1">enrollments_raw.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="300.6">student_registry.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="320.1">d3_etl_skeleton.ipynb</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="341.6">the notebook saves</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="361.1">enrollments_conformed.csv</text><path d="M160 382.1 L160 406.1" stroke="#2B1D12" stroke-width="2.5"></path><path d="M160 406.1 L164.8 396.2 L155.2 396.2 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160" y="428.1">Day 4 copies it into its own folder</text></svg><svg aria-labelledby="jrnw-t jrnw-d" class="art-wide" role="img" style="--art-w:584px" viewbox="0 0 584 415.2"><title id="jrnw-t">Where the Day 3 files go</title><desc id="jrnw-d">Copy, never move, the two CSV files from days\day-3\data and the skeleton notebook from days\day-3\notebooks into work\day-3. The notebook saves enrollments_conformed.csv there, beside them. Day 4 copies that file into its own folder.</desc><rect fill="#FFFFFF" height="415.2" width="584"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="292" y="26">Where the Day 3 files go</text><rect fill="#FBF7F0" height="94.8" rx="8" stroke="#2B1D12" stroke-width="1.5" width="284" x="4" y="42"></rect><text class="art-title" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="70">days\day-3\data</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="93.4">enrollments_raw.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="116.8">student_registry.csv</text><rect fill="#FBF7F0" height="94.8" rx="8" stroke="#2B1D12" stroke-width="1.5" width="284" x="296" y="42"></rect><text class="art-title" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="308" y="70">days\day-3\notebooks</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="308" y="93.4">d3_etl_skeleton.ipynb</text><path d="M292 142.8 L292 172.8" stroke="#2B1D12" stroke-width="2.5"></path><path d="M292 172.8 L296.8 162.9 L287.2 162.9 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="306" y="164.8">copy, never move</text><rect fill="#EB5600" height="167.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="178.8"></rect><text class="art-title" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="206.8">work\day-3</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="230.2">enrollments_raw.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="253.6">student_registry.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="277.0">d3_etl_skeleton.ipynb</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="302.4">the notebook saves</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="325.8">enrollments_conformed.csv</text><path d="M292 349.8 L292 375.8" stroke="#2B1D12" stroke-width="2.5"></path><path d="M292 375.8 L296.8 365.9 L287.2 365.9 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="292" y="399.8">Day 4 copies it into its own folder</text></svg><figcaption>Copy, never move. You work in work\day-3. <a class="full art-narrow" href="img/files-journey.svg">Open this diagram at full size</a><a class="full art-wide" href="img/files-journey-wide.svg">Open this diagram at full size</a></figcaption></figure>
+<h2 id="objective">Objective</h2>
+<p>At the end of this lab, <code>work\day-3</code> holds <code class="long">enrollments_conformed.csv</code>: 73 enrollments, each with its campus and programme, and no row invented or lost. Day 4 loads it into the star, so the Dean can count enrollments by campus and trust the total.</p>
+<div class="qc"><p class="qc-label">Quick check</p><p class="qc-q">A classmate's notebook prints <code>78 -&gt; 78</code> at step 12. Every earlier step printed what the sheet expects. What happened?</p><ol class="qc-opts"><li>The registry join added 5 rows</li><li data-right="">Step 5 ran again after step 8, so <code>df</code> holds the raw rows again<span class="qc-key"> (answer)</span></li><li>The left join should have been an inner join</li></ol><p class="qc-why"><strong>Why:</strong> Step 5 starts with <code>df = raw.copy()</code>, so running it again brings back all 78 rows. A notebook remembers what each cell did, in the order you ran them. The reset runs every cell once, in order, and puts it right.</p></div>
+<h2 id="steps">Steps</h2>
+<p>Every step says what to run, what you should see, and what to do if you do not see it. If you do not see the expected result, stop and fix that step before you go on.</p>
+<p>Each step is one cell of your notebook. Copy the step's command into the empty cell below the step, then press Shift+Enter. Run each cell once, in order. <a href="../../getting-started.html#running-a-notebook-in-jupyterlab">Getting started</a> shows how to run cells and save the notebook.</p>
+<p>Some cells are written for you: the column list after step 1, and the checkpoints. Run them too, in order. A checkpoint that stops with an error means the step above it needs fixing.</p>
+<div class="box note"><p>One command puts things right, and the steps name it when you need it. The reset is <strong>Kernel</strong>, then <strong>Restart Kernel and Run All Cells</strong>, then <strong>Restart</strong>. It empties the notebook's memory and runs every cell once, from the top. Use it whenever a count looks wrong.</p></div>
+<div class="partbar" data-part="1" role="separator"><span class="part-n">Part 1</span><span class="part-title">Cleanse</span></div>
+<p class="segment">Exercise 1: Profile the raw file</p>
+<ol class="steps">
+<li data-n="1"><strong>Load both files as text, so pandas changes nothing before you have looked.</strong> Then run the next two cells, which are written for you: one prints the column names of both files, and the other is Checkpoint 1.<pre tabindex="0"><code class="language-python">import pandas as pd
+import numpy as np
+raw = pd.read_csv("enrollments_raw.csv", dtype=str, keep_default_na=False)
+registry = pd.read_csv("student_registry.csv", dtype=str, keep_default_na=False)
+print(raw.shape, registry.shape)
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>(78, 15) (22, 6)</code></span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">No such file or directory</code> means the notebook is not in the folder that holds the two CSV files. Copy both files into the notebook's folder, work\day-3.</span></li>
+<li data-n="2"><strong>Count the blanks in each column.</strong>
+<code class="cmd">(raw == "").sum()</code>
+<span class="expect"><b class="expect-label">You should see</b> Among the counts: <code>student_email 6</code>, <code>nationality 4</code>, <code>instructor_name 3</code> and <code>grade 18</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>student_email 0</code> means you counted nulls with isnull(). The file was read as text, so a blank is an empty string: count raw == "".</span></li>
+<li data-n="3"><strong>Look for exact copies. First compare every column, then every column except enrollment_id.</strong><pre tabindex="0"><code class="language-python">print("no subset:", raw.duplicated().sum())
+print("without enrollment_id:", raw.drop(columns="enrollment_id").duplicated().sum())
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>no subset: 0</code> and <code>without enrollment_id: 2</code>. Each exact copy carries its own enrollment_id.</span><span class="fails"><b class="expect-label">If it fails</b> <code>not found in axis</code> means the column name is misspelled. The column is enrollment_id, with a double l.</span></li>
+<li data-n="4"><strong>Turn the grain sentence into code, and count the rows that repeat an enrollment.</strong><pre tabindex="0"><code class="language-python">GRAIN_COLS = ["student_id", "course_id", "semester", "academic_year"]
+print("same grain as an earlier row:", raw.duplicated(subset=GRAIN_COLS).sum())
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code class="long">same grain as an earlier row: 5</code></span><span class="fails"><b class="expect-label">If it fails</b> <code>KeyError</code> means a column name in GRAIN_COLS does not match the file. Print raw.columns and copy the names. <code>NameError</code> means an earlier cell has not run. Run the reset: Kernel, then Restart Kernel and Run All Cells.</span></li>
+</ol>
+<p class="segment">Exercise 2: Standardise and deduplicate</p>
+<ol class="steps" start="5">
+<li data-n="5"><strong>Standardise the text columns, and map the semester spellings to two values.</strong><pre tabindex="0"><code class="language-python">df = raw.copy()
+for col in ["student_email", "nationality", "instructor_name", "grade"]:
+    df[col] = df[col].replace("", np.nan)
+df["student_name"] = df["student_name"].str.strip().str.title()
+df["student_email"] = df["student_email"].str.strip().str.lower()
+df["course_name"] = df["course_name"].str.strip()
+df["department"] = df["department"].str.strip().str.title()
+df["level"] = df["level"].replace({"L4": "Level 4"})
+SEM_MAP = {
+    "semester 1": "Semester 1", "sem 1": "Semester 1", "s1": "Semester 1", "1": "Semester 1",
+    "semester 2": "Semester 2", "sem 2": "Semester 2", "s2": "Semester 2", "2": "Semester 2",
+}
+df["semester"] = df["semester"].str.strip().str.lower().map(SEM_MAP)
+assert df["semester"].isnull().sum() == 0, "a semester spelling is missing from SEM_MAP"
+df["academic_year"] = df["academic_year"].str.replace("-", "/", regex=False)
+print(df["semester"].nunique())
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>2</code>: Semester 1 and Semester 2.</span><span class="fails"><b class="expect-label">If it fails</b> <code>AssertionError</code> means one spelling is missing from SEM_MAP. Print raw["semester"].value_counts() and add the missing spelling.</span></li>
+<li data-n="6"><strong>Read the dates, trying each known format in turn.</strong><pre tabindex="0"><code class="language-python">def parse_date(s):
+    for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%b %d %Y"):
+        try:
+            return pd.to_datetime(s, format=fmt)
+        except (ValueError, TypeError):
+            continue
+    return pd.NaT
+
+df["enrollment_date"] = df["enrollment_date"].apply(parse_date)
+print("not parsed:", df["enrollment_date"].isnull().sum())
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>not parsed: 1</code>: the date 2024-02-30, which does not exist.</span><span class="fails"><b class="expect-label">If it fails</b> <code>doesn't match format</code> means you called pd.to_datetime on the whole column. The column mixes three formats: use parse_date, row by row.</span></li>
+<li data-n="7"><strong>Repair the impossible date from its term. Semester 2 of 2023/2024 starts on 2024-02-01.</strong><pre tabindex="0"><code class="language-python">df.loc[df["enrollment_date"].isnull(), "enrollment_date"] = pd.Timestamp("2024-02-01")
+print("not parsed:", df["enrollment_date"].isnull().sum())
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>not parsed: 0</code></span><span class="fails"><b class="expect-label">If it fails</b> <code>DateParseError</code> with <code>must be in range</code> means the repair date is itself impossible. Use the term's start, 2024-02-01. <code>not parsed: 1</code> means the date went into a copy. Set it on df with df.loc, as the command does.</span></li>
+<li data-n="8"><strong>Deduplicate on the grain, keeping the first row of each enrollment.</strong><pre tabindex="0"><code class="language-python">before = len(df)
+df = df.drop_duplicates(subset=GRAIN_COLS, keep="first").reset_index(drop=True)
+print(before, "-&gt;", len(df))
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>78 -&gt; 73</code></span><span class="fails"><b class="expect-label">If it fails</b> <code>78 -&gt; 70</code> means a grain column is missing from the subset, so real enrollments in different years were removed. Use all four GRAIN_COLS. <code>73 -&gt; 73</code> means this cell ran twice. Run the reset.</span></li>
+<li data-n="9"><strong>Sort the blank grades: allowed in the term still running, missing in a term that has ended.</strong><pre tabindex="0"><code class="language-python">current_term = (df["semester"] == "Semester 2") &amp; (df["academic_year"] == "2024/2025")
+allowed = df.loc[current_term, "grade"].isnull().sum()
+missing = df.loc[~current_term, "grade"].isnull().sum()
+df["is_graded"] = df["grade"].notnull()
+print(f"allowed blanks: {allowed}, missing: {missing}")
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code class="long">allowed blanks: 14, missing: 4</code></span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">allowed blanks: 18, missing: 0</code> means the mask tests only the academic year. Test the semester and the academic year together.</span></li>
+<li data-n="10"><strong>Validate grades and credits. Fix the case of b, which is a spelling problem, and flag the rest.</strong><pre tabindex="0"><code class="language-python">df["grade"] = df["grade"].replace({"b": "B"})
+bad_grade = df["grade"].notnull() &amp; ~df["grade"].isin({"A", "B", "C", "D", "F"})
+df["credits"] = pd.to_numeric(df["credits"])
+print("grade outside A to F:", bad_grade.sum())
+print("credits outside 15 or 20:", (~df["credits"].isin([15, 20])).sum())
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>grade outside A to F: 1</code> (the Z) and <code class="long">credits outside 15 or 20: 2</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>grade outside A to F: 2</code> means the lowercase b was not fixed first. Replace b with B, then validate. If a <code>ChainedAssignmentError</code> box appeared, you wrote inplace=True. Assign the result to df["grade"] instead. <code class="long">credits outside 15 or 20: 73</code> means credits is still text. Run the to_numeric line.</span></li>
+</ol>
+<div class="partbar" data-part="2" role="separator"><span class="part-n">Part 2</span><span class="part-title">Integrate and transform</span></div>
+<p class="segment">Exercise 3: Join the registry</p>
+<ol class="steps" start="11">
+<li data-n="11"><strong>Standardise the registry the same way, clear its fake values, and deduplicate it on student_id.</strong><pre tabindex="0"><code class="language-python">reg = registry.copy()
+reg["campus"] = reg["campus"].str.strip().str.title()
+reg["gender"] = reg["gender"].replace({"Male": "M", "Female": "F"}).replace("", np.nan)
+reg["date_of_birth"] = pd.to_datetime(reg["date_of_birth"])
+reg.loc[reg["date_of_birth"].dt.year &lt; 1990, "date_of_birth"] = pd.NaT
+reg["entry_year"] = pd.to_numeric(reg["entry_year"])
+reg.loc[reg["entry_year"] == 0, "entry_year"] = np.nan
+reg_dedup = reg.drop_duplicates(subset="student_id", keep="first")
+print(len(reg), "-&gt;", len(reg_dedup))
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>22 -&gt; 21</code>: student 3001's second row is gone.</span><span class="fails"><b class="expect-label">If it fails</b> <code>22 -&gt; 22</code> means you deduplicated on every column. Student 3001's two rows differ in campus, so deduplicate on student_id.</span></li>
+<li data-n="12"><strong>Join the registry with a left join, and count the rows before and after.</strong><pre tabindex="0"><code class="language-python">merged = df.merge(reg_dedup, on="student_id", how="left")
+print(len(df), "-&gt;", len(merged))
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>73 -&gt; 73</code></span><span class="fails"><b class="expect-label">If it fails</b> <code>73 -&gt; 62</code> means you wrote an inner join, which drops the 11 enrollments of students with no registry row. Use how="left". <code>78 -&gt; 78</code> means step 5 ran again after step 8, so df holds the raw rows. Run the reset.</span></li>
+</ol>
+<p class="segment">Exercise 4: Derive and save</p>
+<ol class="steps" start="13">
+<li data-n="13"><strong>Build the derived columns, keep the 24 output columns, save the file, and read it back.</strong><pre tabindex="0"><code class="language-python">final = merged.copy()
+parts = final["student_name"].str.strip().str.split(" ", n=1, expand=True)
+final["first_name"] = parts[0]
+final["last_name"] = parts[1].fillna("")
+for col in ["campus", "programme", "gender"]:
+    final[col] = final[col].fillna("Unknown")
+final["age_at_enrollment"] = ((final["enrollment_date"] - final["date_of_birth"]).dt.days / 365.25).apply(
+    lambda x: int(x) if pd.notnull(x) and x &gt;= 0 else np.nan)
+final["term_label"] = final["semester"] + " " + final["academic_year"]
+final["enrollment_count"] = 1
+OUTPUT_COLS = ["enrollment_id", "student_id", "first_name", "last_name", "student_email", "nationality",
+    "date_of_birth", "age_at_enrollment", "gender", "campus", "programme", "entry_year",
+    "course_id", "course_name", "department", "credits", "level",
+    "enrollment_date", "semester", "academic_year", "term_label",
+    "grade", "is_graded", "enrollment_count"]
+final_out = final[OUTPUT_COLS]
+final_out.to_csv("enrollments_conformed.csv", index=False)
+print(pd.read_csv("enrollments_conformed.csv").shape)
+print("Unknown campus:", (final_out["campus"] == "Unknown").sum())
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>(73, 24)</code> and <code>Unknown campus: 11</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>(73, 25)</code> means the file was written with its index. Add index=False to to_csv and save again. <code>Unknown campus: 0</code> with a <code>ChainedAssignmentError</code> box means fillna was written with inplace=True. Assign the result to final[col].</span></li>
+</ol>
+<section class="mark prove"><h2 id="prove-it"><span class="mark-chip">PROVE IT</span> Prove it</h2>
+<p>Run this cell after step 13. It prints the five figures of the day. Copy its output into your evidence.</p>
+<pre tabindex="0"><code class="language-python">print("raw file:", len(raw))
+print("deduplicated:", len(df))
+print("join, registry not deduplicated:", len(df.merge(reg, on="student_id", how="left")))
+print("inner join:", len(df.merge(reg_dedup, on="student_id", how="inner")))
+print("conformed file:", final_out.shape)
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>raw file: 78</code>, <code>deduplicated: 73</code>, <code class="long">join, registry not deduplicated: 77</code>, <code>inner join: 62</code> and <code>conformed file: (73, 24)</code>.</span></p>
+<p>Then run Checkpoint 6, below it in your notebook. It checks the same five figures.</p>
+</section><section class="mark break"><h2 id="break-it"><span class="mark-chip">BREAK IT</span> Break it</h2>
+<p>First, join the registry before you remove its repeated student.</p>
+<pre tabindex="0"><code class="language-python">print(len(df.merge(reg, on="student_id", how="left")))
+</code></pre>
+<p>You see <code>77</code>: 4 rows invented, and no error. Count the rows before and after the join: 73 in, 77 out. Student 3001 is in the registry twice, so each of that student's 4 enrollments was copied. The fix is step 12 as written: join <code>reg_dedup</code>, which keeps 73.</p>
+<p>Second, join with an inner join.</p>
+<pre tabindex="0"><code class="language-python">print(len(df.merge(reg_dedup, on="student_id", how="inner")))
+</code></pre>
+<p>You see <code>62</code>: 11 enrollments lost, and no error. Count the rows before and after the join: 73 in, 62 out. The 3 students with no registry row are gone. The fix is <code>how="left"</code>, as step 12 writes it: those students stay, with Unknown for their campus.</p>
+<p>Each fault only prints a count. It changes nothing in your notebook, so there is nothing to undo.</p>
+</section><section class="mark restore"><h2 id="if-your-result-is-wrong"><span class="mark-chip">IF WRONG</span> If your result is wrong</h2>
+<p>First, run the reset: <strong>Kernel</strong>, then <strong>Restart Kernel and Run All Cells</strong>. Many wrong counts come from cells run out of order, and the reset fixes them.</p>
+<p>If a count is still wrong, the correct output of today is in <code>reference/</code>: <a href="reference/enrollments_conformed.csv">enrollments_conformed.csv</a>. You may use it whenever you need to, and it costs you no marks. It means one bad result never blocks the rest of the module.</p>
+<p>To use it, copy <code class="long">days\day-3 eference\enrollments_conformed.csv</code> into <code>work\day-3</code>, and let it replace your own. Or copy the <a href="notebooks/d3_etl_solution.ipynb">solution notebook</a> from <code>days\day-3 otebooks</code> into <code>work\day-3</code>, open it and run the reset. It writes the same file, and every output in it shows what your notebook should print.</p>
+</section><h2 id="todays-deliverable">Today's deliverable</h2>
+<p>The plan names it: cleaned, integrated, transformed dataset ready to load.</p>
+<p>That is one file, made by you alone: <code class="long">enrollments_conformed.csv</code> in <code>work\day-3</code>, with 73 rows and 24 columns. Step 13 saves it, and Prove it shows its shape. Day 4 loads it into the star.</p>
+<section class="mark evidence"><h2 id="evidence"><span class="mark-chip">EVIDENCE</span> Evidence</h2>
+<p>Keep these in folder <code>day-3</code> of your evidence repository. <a href="../../getting-started.html#your-evidence-repository">Getting started</a> shows how to make it.</p>
+<ul>
+<li><code class="long">enrollments_conformed.csv</code>, from <code>work\day-3</code>: 73 rows and 24 columns.</li>
+<li>Your before-and-after counts, saved as <code>day-3/before-after.md</code>. Fill in each count from your notebook's output, in a table like the one below.</li>
+<li>The output of Prove it.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Before cleaning</th>
+<th>After cleaning</th>
+<th>Where to find it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td></td>
+<td></td>
+<td>step 8</td>
+</tr>
+<tr>
+<td>Repeated enrollments</td>
+<td></td>
+<td></td>
+<td>steps 4 and 8</td>
+</tr>
+<tr>
+<td>Semester spellings</td>
+<td></td>
+<td></td>
+<td>step 5, and its If it fails line</td>
+</tr>
+<tr>
+<td>Blank grades: allowed and missing</td>
+<td></td>
+<td></td>
+<td>steps 2 and 9</td>
+</tr>
+<tr>
+<td>Grades outside A to F</td>
+<td></td>
+<td></td>
+<td>step 10, and its If it fails line</td>
+</tr>
+<tr>
+<td>Credits outside 15 or 20</td>
+<td></td>
+<td></td>
+<td>step 10</td>
+</tr>
+</tbody>
+</table></div>
+</section><h2 id="thara-connection">Thara connection</h2>
+<p>The Dean asked how many students enrolled at each campus. That count needs each enrollment once, with its campus beside it, and today's file gives exactly that. The Registrar will ask about two things. Student 3001 is in the registry at both Colombo and Kandy, and 11 enrollments have no registry row at all. Your file keeps the first campus and writes Unknown for the gaps, so neither question is hidden.</p>
+
+<section class="resources" aria-labelledby="h-res"><h2 id="h-res">Everything for this lab</h2><ul><li><a href="slides/day-3-lab.pdf">Slides for this lab (PDF)</a></li><li><a href="plays/p3-words.html">Words ladder: the day&#x27;s twelve words</a> (practice)</li><li><a href="plays/p3-1-profile-the-extract.html">Profile the extract</a> (practice)</li><li><a href="plays/p3-2-the-join-that-grew.html">The join that grew</a> (practice)</li><li><a href="plays/p3-quiz.html">Day quiz: ten Thara situations</a> (practice)</li></ul></section><div class="progress-box"><button class="btn" type="button" data-progress="d3l">Mark this lab as done</button><span class="progress-note">A record for you, saved only on this device. It never locks or unlocks anything.</span></div><nav class="pager" aria-label="Page navigation"><span>Previous: <a href="../../days/day-3/notes.html">Day 3 theory</a></span><span><a href="index.html">Day 3</a></span><span></span></nav>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p class="author">&copy; Niranga Dharmaratna, School of Computing &amp; Engineering, National Institute of Business Management</p>
+<p>Content licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>; code licensed MIT; Open Sans under the SIL Open Font Licence.</p>
+<p>Dates and submissions are announced for your cohort. The Thara Institute of Computing is fictional.</p>
+<p>Anything you mark as done is saved only on this device. Nothing leaves it.</p>
+</div></footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

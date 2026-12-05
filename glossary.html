@@ -106,6 +106,43 @@
 <h3 id="snowflake-schema">snowflake schema</h3>
 <p>A star whose dimensions are split into more tables, so some dimensions join to other dimensions.
 <em>Thara example:</em> Move department into its own table, and the question by department needs 2 joins instead of 1.</p>
+<h2 id="day-3">Day 3</h2>
+<h3 id="data-profiling">data profiling</h3>
+<p>Counting what a file holds before you change it: blanks, repeated rows, spellings and values outside the rules.
+<em>Thara example:</em> Profiling <code>enrollments_raw.csv</code> finds 78 rows, 6 blank emails and 8 spellings of the semester.</p>
+<h3 id="data-quality-dimension">data quality dimension</h3>
+<p>A named kind of wrongness that can be counted. The six are completeness, uniqueness, consistency, timeliness, validity and accuracy.
+<em>Thara example:</em> Consistency counts the semester's 8 spellings, and validity counts the one grade Z.</p>
+<h3 id="business-key">business key</h3>
+<p>The columns that name one real event in the business. For an enrollment, they come from the grain.
+<em>Thara example:</em> <code>student_id</code>, <code>course_id</code>, <code>semester</code> and <code>academic_year</code> together name one enrollment.</p>
+<h3 id="deduplication">deduplication</h3>
+<p>Removing every row that repeats an event another row already records, by comparing the business key.
+<em>Thara example:</em> Deduplicating on the four grain columns turns 78 rows into 73.</p>
+<h3 id="exact-copy">exact copy</h3>
+<p>A row that matches another row in every column except its own id.
+<em>Thara example:</em> The raw file holds 2 exact copies. <code>df.duplicated()</code> with no subset finds 0, because each copy has its own <code>enrollment_id</code>.</p>
+<h3 id="standardisation">standardisation</h3>
+<p>Writing every value of a column one agreed way: one spelling, one case and one date form.
+<em>Thara example:</em> Sem 1, S1 and 1 all become Semester 1, so the semester has 2 values instead of 8.</p>
+<h3 id="integration">integration</h3>
+<p>Bringing data from two or more sources together on a shared key, so each row carries what every source knows.
+<em>Thara example:</em> Joining <code>student_registry.csv</code> on <code>student_id</code> adds campus and programme to each enrollment.</p>
+<h3 id="fan-out">fan-out</h3>
+<p>A join that copies rows, because a key appears more than once on the lookup side.
+<em>Thara example:</em> Student 3001 is in the registry twice, so a join turns 73 enrollments into 77.</p>
+<h3 id="unknown-member">unknown member</h3>
+<p>The value Unknown, written where a source has no data instead of leaving the cell empty, so the row stays in every report.
+<em>Thara example:</em> 11 enrollments have no registry row, so their campus is written Unknown.</p>
+<h3 id="sentinel-value">sentinel value</h3>
+<p>A fake value that a system writes to mean "not known", such as a date nobody could have.
+<em>Thara example:</em> The registry gives student 3010 the date of birth 1899-01-01. The pipeline clears it.</p>
+<h3 id="derived-field">derived field</h3>
+<p>A new column computed from columns the data already has.
+<em>Thara example:</em> <code>term_label</code> joins the semester and the academic year, such as Semester 1 2024/2025.</p>
+<h3 id="conformed-dataset">conformed dataset</h3>
+<p>A dataset that follows one set of rules for every value and key, ready to load into the warehouse.
+<em>Thara example:</em> <code class="long">enrollments_conformed.csv</code> has 73 rows and 24 columns, one row per enrollment.</p>
 <nav class="pager" aria-label="Page navigation"><span></span><span><a href="index.html">All days</a></span><span></span></nav>
 </div>
 </main>
