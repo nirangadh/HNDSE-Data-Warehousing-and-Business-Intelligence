@@ -51,3 +51,53 @@ A pattern you can act on, found by reading information over time and in context.
 ### decision support system
 A system that helps people move from stored data to a decision, by asking their own questions of it.
 *Thara example:* The warehouse and its dashboards help the Dean decide whether to open another intake.
+
+## Day 2
+
+### grain
+What one row of a fact table records, said in one sentence before any column is chosen.
+*Thara example:* One row in fact_enrollment represents one student enrolled in one course during one academic term.
+
+### fact table
+The table at the centre of a star schema. Each row records one business event, with keys to its dimensions and its measures.
+*Thara example:* `fact_enrollment` holds 19 rows in the seed, one for each enrollment of 6 students.
+
+### business event
+Something that happens in the business and is recorded once, such as a sale or an enrollment.
+*Thara example:* A student enrolling in a course for one term is the business event behind each row of `fact_enrollment`.
+
+### measure
+A number in the fact table that you add up, count or compare across many rows.
+*Thara example:* `enrollment_count` is the measure of `fact_enrollment`. It is 1 on every row, so a sum counts enrollments.
+
+### dimension
+A table of descriptions that a question groups or filters by, such as who, what or when.
+*Thara example:* `dim_course` describes each course with its name, department, credits and level.
+
+### additive measure
+A measure that gives a correct total when you add it up across any dimension.
+*Thara example:* Adding `enrollment_count` per term gives 3, 4, 7 and 5, and the same rows add up to 19 in all.
+
+### surrogate key
+A key the warehouse makes for each dimension row, a plain number with no meaning in the business.
+*Thara example:* `student_key` 1 is whichever student was loaded first. In the seed that is student 3010, Lahiru Peiris.
+
+### natural key
+The key the source system uses for a thing, kept in the dimension as an ordinary column.
+*Thara example:* `student_id` 3010 is the registration system's number for Lahiru Peiris, kept in `dim_student`.
+
+### star schema
+A design with one fact table in the middle and each dimension joined to it directly, never to another dimension.
+*Thara example:* `fact_enrollment` with `dim_student`, `dim_course` and `dim_date` around it is the institute's star.
+
+### ER diagram
+An entity relationship diagram, ERD for short: a drawing of tables, with a line for each foreign key.
+*Thara example:* DBeaver's diagram of schema `warehouse` shows four tables and three lines, one from the fact to each dimension.
+
+### denormalisation
+Storing a value on every row that needs it, instead of once in a table of its own, to save joins.
+*Thara example:* `department` sits on every row of `dim_course`, so a question by department needs 1 join.
+
+### snowflake schema
+A star whose dimensions are split into more tables, so some dimensions join to other dimensions.
+*Thara example:* Move department into its own table, and the question by department needs 2 joins instead of 1.

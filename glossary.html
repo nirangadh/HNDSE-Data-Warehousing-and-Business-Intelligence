@@ -69,6 +69,43 @@
 <h3 id="decision-support-system">decision support system</h3>
 <p>A system that helps people move from stored data to a decision, by asking their own questions of it.
 <em>Thara example:</em> The warehouse and its dashboards help the Dean decide whether to open another intake.</p>
+<h2 id="day-2">Day 2</h2>
+<h3 id="grain">grain</h3>
+<p>What one row of a fact table records, said in one sentence before any column is chosen.
+<em>Thara example:</em> One row in fact_enrollment represents one student enrolled in one course during one academic term.</p>
+<h3 id="fact-table">fact table</h3>
+<p>The table at the centre of a star schema. Each row records one business event, with keys to its dimensions and its measures.
+<em>Thara example:</em> <code>fact_enrollment</code> holds 19 rows in the seed, one for each enrollment of 6 students.</p>
+<h3 id="business-event">business event</h3>
+<p>Something that happens in the business and is recorded once, such as a sale or an enrollment.
+<em>Thara example:</em> A student enrolling in a course for one term is the business event behind each row of <code>fact_enrollment</code>.</p>
+<h3 id="measure">measure</h3>
+<p>A number in the fact table that you add up, count or compare across many rows.
+<em>Thara example:</em> <code>enrollment_count</code> is the measure of <code>fact_enrollment</code>. It is 1 on every row, so a sum counts enrollments.</p>
+<h3 id="dimension">dimension</h3>
+<p>A table of descriptions that a question groups or filters by, such as who, what or when.
+<em>Thara example:</em> <code>dim_course</code> describes each course with its name, department, credits and level.</p>
+<h3 id="additive-measure">additive measure</h3>
+<p>A measure that gives a correct total when you add it up across any dimension.
+<em>Thara example:</em> Adding <code>enrollment_count</code> per term gives 3, 4, 7 and 5, and the same rows add up to 19 in all.</p>
+<h3 id="surrogate-key">surrogate key</h3>
+<p>A key the warehouse makes for each dimension row, a plain number with no meaning in the business.
+<em>Thara example:</em> <code>student_key</code> 1 is whichever student was loaded first. In the seed that is student 3010, Lahiru Peiris.</p>
+<h3 id="natural-key">natural key</h3>
+<p>The key the source system uses for a thing, kept in the dimension as an ordinary column.
+<em>Thara example:</em> <code>student_id</code> 3010 is the registration system's number for Lahiru Peiris, kept in <code>dim_student</code>.</p>
+<h3 id="star-schema">star schema</h3>
+<p>A design with one fact table in the middle and each dimension joined to it directly, never to another dimension.
+<em>Thara example:</em> <code>fact_enrollment</code> with <code>dim_student</code>, <code>dim_course</code> and <code>dim_date</code> around it is the institute's star.</p>
+<h3 id="er-diagram">ER diagram</h3>
+<p>An entity relationship diagram, ERD for short: a drawing of tables, with a line for each foreign key.
+<em>Thara example:</em> DBeaver's diagram of schema <code>warehouse</code> shows four tables and three lines, one from the fact to each dimension.</p>
+<h3 id="denormalisation">denormalisation</h3>
+<p>Storing a value on every row that needs it, instead of once in a table of its own, to save joins.
+<em>Thara example:</em> <code>department</code> sits on every row of <code>dim_course</code>, so a question by department needs 1 join.</p>
+<h3 id="snowflake-schema">snowflake schema</h3>
+<p>A star whose dimensions are split into more tables, so some dimensions join to other dimensions.
+<em>Thara example:</em> Move department into its own table, and the question by department needs 2 joins instead of 1.</p>
 <nav class="pager" aria-label="Page navigation"><span></span><span><a href="index.html">All days</a></span><span></span></nav>
 </div>
 </main>

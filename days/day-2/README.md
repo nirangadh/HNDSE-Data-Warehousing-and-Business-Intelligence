@@ -2,11 +2,16 @@
 
 ## Materials
 
-Files appear here before the teaching day.
+- [Theory slides: Build the spine](slides/day-2-theory.pdf) (PDF)
+- [Lab slides: Build the star in SQL](slides/day-2-lab.pdf) (PDF)
+- [Notes](notes.md): read before the lab
+- [Lab sheet](lab.md): steps, prove it, break it, and what to do if your result is wrong
+- Interactive visuals. They run in the browser: open them from the [course website](https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-2/), because GitHub shows them as code.
+  - [Star schema explorer](artefacts/star-schema-explorer.html)
 
 ## Theory: Build the spine
 
-**Ideas covered:** Grain is declared before any column is chosen; Measures live in the fact, context lives in the dimensions; Denormalisation is a deliberate choice.
+**Ideas covered:** Grain is declared before the columns; Facts measure, dimensions describe; Denormalisation is a deliberate choice.
 
 **Demonstration:** The star in DBeaver.
 

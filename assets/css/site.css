@@ -252,5 +252,5 @@ figure.art .full{white-space:nowrap}
   .partbar{background:var(--white);color:var(--navy);border:2px solid var(--navy)}
   .qc-why,.qc-key{display:block!important}.qc-key{display:inline!important}
   th{background:var(--turquoise-tint);color:var(--navy)}
-  pre{background:var(--white);color:var(--navy);border:1px solid var(--ink-muted)}pre code{color:var(--navy)}
+  pre{background:var(--white);color:var(--navy);border:1px solid var(--ink-muted)}pre code{color:var(--navy);white-space:pre-wrap;overflow-wrap:anywhere}
 }
