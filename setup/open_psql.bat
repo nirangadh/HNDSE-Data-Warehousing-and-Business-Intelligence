@@ -9,7 +9,7 @@ if not exist "%WORK%" mkdir "%WORK%"
 cd /d "%WORK%"
 echo This window is ready for psql. It starts in the work folder:
 echo     "%WORK%"
-echo To run a file, first change to the folder that holds it, for example: cd day4
+echo To run a file, first change to the folder that holds it, for example: cd day-4
 echo psql connects to host localhost, port %PGPORT%, database thara, user postgres.
 echo Type exit to close this window.
 echo.

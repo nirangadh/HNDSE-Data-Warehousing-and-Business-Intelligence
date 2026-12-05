@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLAP cube explorer</title>
+<meta name="description" content="See slice, dice, drill down, roll up and pivot as views of one cube: the Thara Institute's loaded warehouse, with the GROUP BY each view needs and the cells it returns.">
+<link rel="stylesheet" href="../../../assets/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--navy);font-family:var(--font-body);font-size:1.0625rem;line-height:1.55}
+header{background:var(--navy);color:var(--white);padding:1rem 1.1rem 1.1rem}
+header .eyebrow{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--grey);text-transform:uppercase}
+header h1{margin:.2rem 0 0;font-size:1.5rem;line-height:1.25}
+.bars{display:flex;gap:.3rem;margin-top:.6rem}.bars span{display:block;height:.35rem;border-radius:2px}
+.bars span:first-child{width:3rem;background:var(--turquoise-tint)}.bars span:last-child{width:1.5rem;background:var(--turquoise)}
+main{max-width:64rem;margin:0 auto;padding:1.1rem}
+p{margin:.4rem 0 .8rem}
+code{font-family:var(--font-code);overflow-wrap:anywhere}
+.panel{background:var(--white);border:1px solid var(--hairline);border-radius:14px;padding:1rem;min-width:0}
+.panel h2{margin:0 0 .5rem;font-size:1.25rem}
+.label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--ink-muted);margin:.6rem 0 .3rem}
+pre{margin:0;background:var(--navy-deep);color:var(--turquoise-wash);border-radius:10px;padding:.7rem .8rem;font-family:var(--font-code);font-size:.95rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice{margin:.8rem 0 0;background:var(--white);border:1px solid var(--hairline);border-left:6px solid var(--turquoise-deep);border-radius:10px;padding:.7rem .9rem}
+.notice.bad{border-left-color:var(--signal-coral)}
+.notice strong{display:block}
+footer{max-width:64rem;margin:0 auto;padding:0 1.1rem 1.5rem;font-size:.9rem;color:var(--ink-muted)}
+ol.ops{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.4rem;grid-template-columns:repeat(2,1fr)}
+@media (min-width:44rem){ol.ops{grid-template-columns:repeat(6,1fr)}}
+ol.ops button,.levels button{width:100%;min-height:44px;font:inherit;font-size:.95rem;font-weight:700;color:var(--navy);background:var(--white);border:2px solid var(--silver);border-radius:10px;padding:.4rem .5rem;cursor:pointer;text-align:left}
+ol.ops button[aria-pressed="true"],.levels button[aria-pressed="true"]{border-color:var(--turquoise-deep);background:var(--turquoise-wash)}
+ol.ops button:focus-visible,.levels button:focus-visible{outline:3px solid var(--turquoise-deep);outline-offset:2px}
+.view{display:grid;gap:1rem}
+@media (min-width:52rem){.view{grid-template-columns:2fr 3fr}}
+.levels{display:grid;gap:.4rem;margin:.6rem 0}
+.cube{display:block;width:100%;max-width:18rem;height:auto;margin:.4rem auto}
+.cube .cell{fill:var(--turquoise-tint);stroke:var(--navy);stroke-width:1}
+.cube .cell.on{fill:var(--turquoise)}
+.cube .top{fill:var(--turquoise-wash);stroke:var(--navy);stroke-width:1.5}
+.cube .side{fill:var(--grey);stroke:var(--navy);stroke-width:1.5}
+.cube text{font-family:var(--font-body);font-size:16px;fill:var(--navy)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.3rem 0 .8rem}
+th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--hairline);vertical-align:top}
+th{font-family:var(--font-code);font-weight:700;background:var(--turquoise-wash)}
+@media (max-width:44rem){table{font-size:.9rem}th,td{padding:.3rem .3rem}th{font-size:.8rem;overflow-wrap:anywhere}}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.sub td{font-weight:700;background:var(--paper)}
+h3{margin:.4rem 0 .2rem;font-size:1.05rem}
+@media print{ol.ops,.levels{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <span class="eyebrow">Day 4 visual</span>
+  <h1>OLAP cube explorer</h1>
+  <div class="bars" aria-hidden="true"><span></span><span></span></div>
+</header>
+<main>
+  <p>The loaded warehouse is one cube: terms, courses and campuses are its edges, and enrollments fill its cells. Every OLAP operation is a view of the same cube, and every view is a GROUP BY on the same star. Choose an operation.</p>
+  <ol class="ops" id="ops" aria-label="OLAP operations"></ol>
+  <div class="view" aria-live="polite">
+    <section class="panel" aria-labelledby="h-op">
+      <h2 id="h-op"></h2>
+      <p id="what"></p>
+      <svg class="cube" id="cube" viewBox="0 0 300 262" role="img" aria-labelledby="cube-t"><title id="cube-t">The cube, with the cells this view keeps filled in orange</title></svg>
+      <div class="levels" id="levels" hidden></div>
+      <p class="notice" id="notice"></p>
+    </section>
+    <section class="panel" aria-labelledby="h-cells">
+      <h2 id="h-cells">The cells it returns</h2>
+      <div id="views"></div>
+    </section>
+  </div>
+  <p>Every result on this page was produced by running its query on the restored warehouse, <code>dw_complete.sql</code>, the one step 17 of the lab restores.</p>
+</main>
+<footer>The Thara Institute of Computing is fictional. Code on this page is shared under the MIT licence.</footer>
+<script type="application/json" id="data">
+[
+ {
+  "id": "rollup",
+  "name": "Roll up",
+  "views": [
+   {
+    "label": "Terms into years, and years into the total",
+    "sql": "SELECT dd.academic_year, dd.semester, SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY ROLLUP (dd.academic_year, dd.semester)\nORDER BY dd.academic_year, dd.semester;",
+    "columns": [
+     "academic_year",
+     "semester",
+     "enrollments"
+    ],
+    "rows": [
+     [
+      "2023/2024",
+      "Semester 1",
+      "10"
+     ],
+     [
+      "2023/2024",
+      "Semester 2",
+      "11"
+     ],
+     [
+      "2023/2024",
+      "",
+      "21"
+     ],
+     [
+      "2024/2025",
+      "Semester 1",
+      "31"
+     ],
+     [
+      "2024/2025",
+      "Semester 2",
+      "21"
+     ],
+     [
+      "2024/2025",
+      "",
+      "52"
+     ],
+     [
+      "",
+      "",
+      "73"
+     ]
+    ]
+   }
+  ],
+  "what": "Roll up removes detail. ROLLUP returns each term, each year's subtotal and the total, in one query.",
+  "notice": "A row with an empty semester is a year's subtotal: 21 and 52. The last row, with both empty, is the total: 73."
+ },
+ {
+  "id": "drill",
+  "name": "Drill down",
+  "views": [
+   {
+    "label": "Level 1: each academic year",
+    "sql": "SELECT dd.academic_year, SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY dd.academic_year\nORDER BY dd.academic_year;",
+    "columns": [
+     "academic_year",
+     "enrollments"
+    ],
+    "rows": [
+     [
+      "2023/2024",
+      "21"
+     ],
+     [
+      "2024/2025",
+      "52"
+     ]
+    ]
+   },
+   {
+    "label": "Level 2: each year split into its terms",
+    "sql": "SELECT dd.academic_year, dd.semester, SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY dd.academic_year, dd.semester\nORDER BY dd.academic_year, dd.semester;",
+    "columns": [
+     "academic_year",
+     "semester",
+     "enrollments"
+    ],
+    "rows": [
+     [
+      "2023/2024",
+      "Semester 1",
+      "10"
+     ],
+     [
+      "2023/2024",
+      "Semester 2",
+      "11"
+     ],
+     [
+      "2024/2025",
+      "Semester 1",
+      "31"
+     ],
+     [
+      "2024/2025",
+      "Semester 2",
+      "21"
+     ]
+    ]
+   },
+   {
+    "label": "Level 3: Semester 1 of 2024/2025 split into its courses",
+    "sql": "SELECT dc.course_name, SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_course dc ON fe.course_key = dc.course_key\nJOIN dim_date dd ON fe.date_key = dd.date_key\nWHERE dd.academic_year = '2024/2025' AND dd.semester = 'Semester 1'\nGROUP BY dc.course_name\nORDER BY enrollments DESC, dc.course_name;",
+    "columns": [
+     "course_name",
+     "enrollments"
+    ],
+    "rows": [
+     [
+      "Database Systems",
+      "9"
+     ],
+     [
+      "Object Oriented Programming",
+      "6"
+     ],
+     [
+      "Web Development",
+      "6"
+     ],
+     [
+      "Data Warehousing and Business Intelligence",
+      "4"
+     ],
+     [
+      "Financial Accounting",
+      "3"
+     ],
+     [
+      "Marketing Principles",
+      "3"
+     ]
+    ]
+   }
+  ],
+  "what": "Drill down adds detail, one GROUP BY column at a time. Choose a level below.",
+  "notice": "Each level adds up to the level above it. In 2023/2024, 10 and 11 make 21."
+ },
+ {
+  "id": "slice",
+  "name": "Slice",
+  "views": [
+   {
+    "label": "Semester 1 of 2024/2025, by department",
+    "sql": "SELECT dc.department, SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_student ds ON fe.student_key = ds.student_key\nJOIN dim_course dc ON fe.course_key = dc.course_key\nJOIN dim_date dd ON fe.date_key = dd.date_key\nWHERE dd.academic_year = '2024/2025' AND dd.semester = 'Semester 1'\nGROUP BY dc.department\nORDER BY dc.department;",
+    "columns": [
+     "department",
+     "enrollments"
+    ],
+    "rows": [
+     [
+      "Business",
+      "6"
+     ],
+     [
+      "Computing",
+      "25"
+     ]
+    ]
+   }
+  ],
+  "what": "Slice fixes one value of one dimension. Here one WHERE condition fixes the term.",
+  "notice": "Business 6 and Computing 25 make 31, the total of Semester 1 of 2024/2025."
+ },
+ {
+  "id": "dice",
+  "name": "Dice",
+  "views": [
+   {
+    "label": "Computing, 2024/2025, Colombo and Kandy, by campus and term",
+    "sql": "SELECT ds.campus, dd.semester, SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_student ds ON fe.student_key = ds.student_key\nJOIN dim_course dc ON fe.course_key = dc.course_key\nJOIN dim_date dd ON fe.date_key = dd.date_key\nWHERE dc.department = 'Computing'\n  AND dd.academic_year = '2024/2025'\n  AND ds.campus IN ('Colombo', 'Kandy')\nGROUP BY ds.campus, dd.semester\nORDER BY ds.campus, dd.semester;",
+    "columns": [
+     "campus",
+     "semester",
+     "enrollments"
+    ],
+    "rows": [
+     [
+      "Colombo",
+      "Semester 1",
+      "7"
+     ],
+     [
+      "Colombo",
+      "Semester 2",
+      "5"
+     ],
+     [
+      "Kandy",
+      "Semester 1",
+      "6"
+     ],
+     [
+      "Kandy",
+      "Semester 2",
+      "2"
+     ]
+    ]
+   }
+  ],
+  "what": "Dice fixes values on several dimensions at once: the department, the year and two campuses.",
+  "notice": "Four cells, 7, 5, 6 and 2: a smaller cube cut from the whole."
+ },
+ {
+  "id": "pivot",
+  "name": "Pivot",
+  "views": [
+   {
+    "label": "One row per course, one column per academic year",
+    "sql": "SELECT dc.course_name,\n       SUM(fe.enrollment_count) FILTER (WHERE dd.academic_year = '2023/2024') AS \"2023/2024\",\n       SUM(fe.enrollment_count) FILTER (WHERE dd.academic_year = '2024/2025') AS \"2024/2025\"\nFROM fact_enrollment fe\nJOIN dim_course dc ON fe.course_key = dc.course_key\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY dc.course_name\nORDER BY dc.course_name;",
+    "columns": [
+     "course_name",
+     "2023/2024",
+     "2024/2025"
+    ],
+    "rows": [
+     [
+      "Data Warehousing and Business Intelligence",
+      "1",
+      "9"
+     ],
+     [
+      "Database Systems",
+      "7",
+      "11"
+     ],
+     [
+      "Financial Accounting",
+      "3",
+      "5"
+     ],
+     [
+      "Marketing Principles",
+      "4",
+      "6"
+     ],
+     [
+      "Networking Fundamentals",
+      "2",
+      "5"
+     ],
+     [
+      "Object Oriented Programming",
+      "1",
+      "9"
+     ],
+     [
+      "Web Development",
+      "3",
+      "7"
+     ]
+    ]
+   }
+  ],
+  "what": "Pivot turns the values of one column into columns. In PostgreSQL, each new column is a SUM with a FILTER.",
+  "notice": "Database Systems has 7 in 2023/2024 and 11 in 2024/2025, side by side on one row."
+ },
+ {
+  "id": "additive",
+  "name": "Does it add up?",
+  "views": [
+   {
+    "label": "Distinct students in each term",
+    "sql": "SELECT dd.academic_year, dd.semester, COUNT(DISTINCT fe.student_key) AS students\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY dd.academic_year, dd.semester\nORDER BY dd.academic_year, dd.semester;",
+    "columns": [
+     "academic_year",
+     "semester",
+     "students"
+    ],
+    "rows": [
+     [
+      "2023/2024",
+      "Semester 1",
+      "7"
+     ],
+     [
+      "2023/2024",
+      "Semester 2",
+      "8"
+     ],
+     [
+      "2024/2025",
+      "Semester 1",
+      "20"
+     ],
+     [
+      "2024/2025",
+      "Semester 2",
+      "17"
+     ]
+    ]
+   },
+   {
+    "label": "Distinct students in each year, counted again",
+    "sql": "SELECT dd.academic_year, COUNT(DISTINCT fe.student_key) AS students\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY dd.academic_year\nORDER BY dd.academic_year;",
+    "columns": [
+     "academic_year",
+     "students"
+    ],
+    "rows": [
+     [
+      "2023/2024",
+      "14"
+     ],
+     [
+      "2024/2025",
+      "20"
+     ]
+    ]
+   }
+  ],
+  "what": "enrollment_count adds up over every dimension. A count of distinct students does not.",
+  "notice": "7 and 8 make 15, but 2023/2024 had 14 students, because some enrolled in both terms. Count distinct students again at each level."
+ }
+]
+</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var at = 0, level = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function sv(tag, attrs, text) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; return e; }
+  // which front cells (column 0 to 2, row 0 to 2) each view fills: a picture of the idea, not the data
+  var LIT = {
+    rollup: [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1],[0,2],[1,2],[2,2]],
+    drill: [[[0,0],[1,0],[2,0]], [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]], [[0,0],[0,1],[0,2]]],
+    slice: [[1,0],[1,1],[1,2]],
+    dice: [[1,1],[2,1],[1,2],[2,2]],
+    pivot: [[0,0],[1,0],[2,0]],
+    additive: [[0,0],[1,0]]
+  };
+  function cube() {
+    var c = $("cube"), op = D[at];
+    while (c.childNodes.length > 1) c.removeChild(c.lastChild);
+    var x = 78, y = 85, s = 135, d = 55, k = s / 3;
+    c.appendChild(sv("path", {"class": "top", d: "M" + x + " " + y + " L" + (x + d) + " " + (y - d) + " L" + (x + s + d) + " " + (y - d) + " L" + (x + s) + " " + y + " Z"}));
+    c.appendChild(sv("path", {"class": "side", d: "M" + (x + s) + " " + y + " L" + (x + s + d) + " " + (y - d) + " L" + (x + s + d) + " " + (y + s - d) + " L" + (x + s) + " " + (y + s) + " Z"}));
+    var lit = op.id === "drill" ? LIT.drill[level] : LIT[op.id];
+    for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
+      var on = lit.some(function (p) { return p[0] === i && p[1] === j; });
+      c.appendChild(sv("rect", {"class": "cell" + (on ? " on" : ""), x: x + i * k, y: y + j * k, width: k, height: k}));
+    }
+    c.appendChild(sv("text", {x: x + s / 2, y: y + s + 24, "text-anchor": "middle"}, "terms"));
+    c.appendChild(sv("text", {x: x - 8, y: y + s / 2, "text-anchor": "end"}, "courses"));
+    c.appendChild(sv("text", {x: x + s / 2 + d, y: y - d - 8, "text-anchor": "middle"}, "campuses"));
+  }
+  function table(v) {
+    var wrap = el("div", "scroll"), t = el("table"), tr = el("tr");
+    v.columns.forEach(function (h) { tr.appendChild(el("th", "", h)); });
+    var head = el("thead"); head.appendChild(tr); t.appendChild(head);
+    var body = el("tbody");
+    v.rows.forEach(function (r) {
+      var row = el("tr", r.some(function (x) { return x === ""; }) ? "sub" : "");
+      r.forEach(function (x) { row.appendChild(el("td", /^-?\d+$/.test(x) ? "n" : "", x)); });
+      body.appendChild(row);
+    });
+    t.appendChild(body); wrap.appendChild(t); return wrap;
+  }
+  var list = $("ops");
+  D.forEach(function (o, i) {
+    var li = el("li"), b = el("button", "", o.name);
+    b.type = "button";
+    b.addEventListener("click", function () { at = i; level = 0; show(); });
+    li.appendChild(b); list.appendChild(li);
+  });
+  function show() {
+    var o = D[at];
+    Array.prototype.forEach.call(list.querySelectorAll("button"), function (b, i) { b.setAttribute("aria-pressed", i === at ? "true" : "false"); });
+    $("h-op").textContent = o.name;
+    $("what").textContent = o.what;
+    var n = $("notice"); n.textContent = ""; n.appendChild(el("strong", "", "Read the cells")); n.appendChild(document.createTextNode(o.notice));
+    var lv = $("levels"); lv.textContent = ""; lv.hidden = o.id !== "drill";
+    if (o.id === "drill") o.views.forEach(function (v, i) {
+      var b = el("button", "", v.label); b.type = "button"; b.setAttribute("aria-pressed", i === level ? "true" : "false");
+      b.addEventListener("click", function () { level = i; show(); }); lv.appendChild(b);
+    });
+    var box = $("views"); box.textContent = "";
+    var shown = o.id === "drill" ? [o.views[level]] : o.views;
+    shown.forEach(function (v) {
+      box.appendChild(el("h3", "", v.label));
+      box.appendChild(table(v));
+      box.appendChild(el("span", "label", "The query"));
+      box.appendChild(el("pre", "", v.sql));
+    });
+    cube();
+  }
+  show();
+})();
+</script>
+</body>
+</html>
