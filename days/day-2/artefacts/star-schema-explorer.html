@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star schema explorer</title>
+<meta name="description" content="Switch between a star and a snowflake design of the Thara Institute's warehouse, and watch the join count for the department question change.">
+<link rel="stylesheet" href="../../../assets/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--navy);font-family:var(--font-body);font-size:1.0625rem;line-height:1.55}
+header{background:var(--navy);color:var(--white);padding:1rem 1.1rem 1.1rem}
+header .eyebrow{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--grey);text-transform:uppercase}
+header h1{margin:.2rem 0 0;font-size:1.5rem;line-height:1.25}
+.bars{display:flex;gap:.3rem;margin-top:.6rem}.bars span{display:block;height:.35rem;border-radius:2px}
+.bars span:first-child{width:3rem;background:var(--turquoise-tint)}.bars span:last-child{width:1.5rem;background:var(--turquoise)}
+main{max-width:64rem;margin:0 auto;padding:1.1rem}
+p{margin:.4rem 0 .8rem}
+code{font-family:var(--font-code)}
+fieldset{border:0;margin:0 0 1rem;padding:0}
+legend{font-weight:700;margin-bottom:.5rem}
+.picks{display:grid;gap:.5rem}
+@media (min-width:44rem){.picks{grid-template-columns:repeat(2,1fr)}}
+.picks label{display:flex;gap:.6rem;align-items:flex-start;min-height:44px;background:var(--white);border:2px solid var(--silver);border-radius:10px;padding:.6rem .8rem;cursor:pointer}
+.picks input{margin-top:.3rem;width:1.1rem;height:1.1rem;flex:none;accent-color:var(--turquoise-deep)}
+.picks label:has(input:checked){border-color:var(--turquoise-deep);background:var(--turquoise-wash)}
+.picks .who{display:block;font-size:.9rem;color:var(--ink-muted)}
+.prompt{background:var(--white);border-left:6px solid var(--turquoise);border-radius:10px;padding:.8rem 1rem;margin:0 0 1rem}
+.prompt strong{display:block;font-size:.8rem;letter-spacing:.1em;color:var(--turquoise-deep)}
+.view{display:grid;gap:1rem}
+@media (min-width:52rem){.view{grid-template-columns:1fr 1fr}}
+.panel{background:var(--white);border:1px solid var(--hairline);border-radius:14px;padding:1rem;min-width:0}
+.panel h2{margin:0 0 .6rem;font-size:1.2rem}
+.chain{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0 0 .8rem}
+.tbl{font-family:var(--font-code);font-weight:700;font-size:1rem;border:2px solid var(--silver);border-radius:8px;padding:.45rem .7rem;background:var(--paper);color:var(--navy);text-align:center;overflow-wrap:anywhere}
+.tbl.fact{background:var(--turquoise);border-color:var(--turquoise)}
+.tbl small{display:block;font-family:var(--font-body);font-weight:400;font-size:.9rem}
+.link{align-self:center;width:3px;height:1.1rem;background:var(--navy)}
+.big{font-size:2rem;font-weight:700;line-height:1.1;margin:.2rem 0 .3rem}
+.label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--ink-muted);margin:.2rem 0 .3rem}
+pre{margin:0 0 .6rem;background:var(--navy-deep);color:var(--turquoise-wash);border-radius:10px;padding:.7rem .8rem;font-family:var(--font-code);font-size:.95rem;line-height:1.4;overflow-x:auto}
+.note{background:var(--turquoise-tint);border-radius:10px;padding:.7rem .9rem;margin:0}
+.notice{margin:1rem 0 0;background:var(--white);border:1px solid var(--hairline);border-left:6px solid var(--turquoise-deep);border-radius:10px;padding:.8rem 1rem}
+footer{max-width:64rem;margin:0 auto;padding:0 1.1rem 2rem;font-size:.9rem;color:var(--ink-muted)}
+</style>
+</head>
+<body>
+<header>
+  <span class="eyebrow">Day 2 visual</span>
+  <h1>Star schema explorer</h1>
+  <div class="bars" aria-hidden="true"><span></span><span></span></div>
+</header>
+<main>
+  <p>The Dean asks how many enrollments each department has. In the lab you build a star: <code>department</code> sits on every row of <code>dim_course</code>. A snowflake splits it into a table of its own. Switch between the two designs, and watch the join count for the department question change.</p>
+  <fieldset>
+    <legend>Choose a design</legend>
+    <div class="picks" id="picks"></div>
+  </fieldset>
+  <div class="prompt"><strong>The Dean</strong><span>How many enrollments does each department have?</span></div>
+  <div class="view" aria-live="polite">
+    <section class="panel" aria-labelledby="h-shape">
+      <h2 id="h-shape">The tables the question reads</h2>
+      <div class="chain" id="chain"></div>
+      <span class="label">Joins</span>
+      <p class="big" id="joins"></p>
+      <span class="label">Where department is stored</span>
+      <p class="note" id="stored"></p>
+    </section>
+    <section class="panel" aria-labelledby="h-query">
+      <h2 id="h-query">The query and its result</h2>
+      <span class="label">SQL</span>
+      <pre id="sql"></pre>
+      <span class="label">Result, as psql prints it</span>
+      <pre id="result"></pre>
+    </section>
+  </div>
+  <p class="notice" id="notice"></p>
+  <p>Every result on this page was produced by running its query on the lab's seed. The snowflake was built from the same seed, with department moved into a table of its own. A join count counts JOIN clauses.</p>
+</main>
+<footer>The Thara Institute of Computing is fictional. Code on this page is shared under the MIT licence.</footer>
+<script type="application/json" id="data">
+[
+ {
+  "id": "star",
+  "label": "Star",
+  "who": "The design you build in the lab",
+  "chain": [["fact_enrollment", "19 rows"], ["dim_course", "holds department"]],
+  "joins": 1,
+  "stored": "On every row of dim_course: 7 course rows, with 2 departments repeated across them.",
+  "sql": "SELECT dc.department, COUNT(*) AS total_enrollments\nFROM fact_enrollment fe\nJOIN dim_course dc ON fe.course_key = dc.course_key\nGROUP BY dc.department\nORDER BY dc.department;",
+  "result": " department | total_enrollments \n------------+-------------------\n Business   |                 3\n Computing  |                16\n(2 rows)",
+  "notice": "The star repeats department on each course row, so the question needs 1 join. The warehouse is loaded in batches and read many times, so the repetition costs little."
+ },
+ {
+  "id": "snowflake",
+  "label": "Snowflake",
+  "who": "Department moved into a table of its own",
+  "chain": [["fact_enrollment", "19 rows"], ["dim_course", "holds department_key"], ["dim_department", "holds department"]],
+  "joins": 2,
+  "stored": "Once per department, in dim_department: 2 rows. dim_course keeps only a key to it.",
+  "sql": "SELECT dp.department, COUNT(*) AS total_enrollments\nFROM fact_enrollment fe\nJOIN dim_course dc ON fe.course_key = dc.course_key\nJOIN dim_department dp ON dc.department_key = dp.department_key\nGROUP BY dp.department\nORDER BY dp.department;",
+  "result": " department | total_enrollments \n------------+-------------------\n Business   |                 3\n Computing  |                16\n(2 rows)",
+  "notice": "The answer is the same, Business 3 and Computing 16, but the question needs 2 joins. A renamed department changes in one place: that is what the snowflake gains."
+ }
+]
+</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var picks = document.getElementById("picks");
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function show(d) {
+    var chain = document.getElementById("chain");
+    chain.textContent = "";
+    d.chain.forEach(function (t, i) {
+      if (i) chain.appendChild(el("span", "link"));
+      var box = el("div", "tbl" + (i === 0 ? " fact" : ""), t[0]);
+      box.appendChild(el("small", "", t[1]));
+      chain.appendChild(box);
+    });
+    document.getElementById("joins").textContent = d.joins + (d.joins === 1 ? " join" : " joins");
+    document.getElementById("stored").textContent = d.stored;
+    document.getElementById("sql").textContent = d.sql;
+    document.getElementById("result").textContent = d.result;
+    document.getElementById("notice").textContent = d.notice;
+  }
+  D.forEach(function (d, i) {
+    var lab = el("label");
+    var inp = el("input"); inp.type = "radio"; inp.name = "design"; inp.value = d.id; if (i === 0) inp.checked = true;
+    inp.addEventListener("change", function () { show(d); });
+    var txt = el("span"); txt.appendChild(el("strong", "", d.label)); txt.appendChild(el("span", "who", d.who));
+    lab.appendChild(inp); lab.appendChild(txt);
+    picks.appendChild(lab);
+  });
+  show(D[0]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="hndse-dwbi-site">
+<title>Lab 2: Build the star in SQL | Data Warehousing and Business Intelligence</title>
+<meta name="author" content="Niranga Dharmaratna">
+<meta name="description" content="Day 2 lab sheet: Build the star in SQL. You build the star schema in schema warehouse , draw its diagram, load a small seed, and ask it the first...">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-2/lab.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Data Warehousing and Business Intelligence">
+<meta property="og:title" content="Lab 2: Build the star in SQL">
+<meta property="og:description" content="Day 2 lab sheet: Build the star in SQL. You build the star schema in schema warehouse , draw its diagram, load a small seed, and ask it the first...">
+<meta property="og:url" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-2/lab.html">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Dean, the Registrar and the Head of Computing of the Thara Institute of Computing at a whiteboard, with two students.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","author":{"@type":"Person","affiliation":{"@type":"Organization","name":"School of Computing & Engineering, National Institute of Business Management"},"name":"Niranga Dharmaratna"},"description":"Day 2 lab sheet: Build the star in SQL. You build the star schema in schema warehouse , draw its diagram, load a small seed, and ask it the first...","inLanguage":"en-GB","isAccessibleForFree":true,"isPartOf":{"@id":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/#course","@type":"Course","name":"Data Warehousing and Business Intelligence","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/"},"learningResourceType":"Lab sheet","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","name":"Lab 2: Build the star in SQL","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-2/lab.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/","name":"Data Warehousing and Business Intelligence","position":1},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-2/","name":"Day 2","position":2},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-2/lab.html","name":"Lab 2: Build the star in SQL","position":3}]}</script>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="wrap"><div><p class="eyebrow"><a href="../../index.html">Data Warehousing and Business Intelligence | Level 4</a></p><h1>Build the star in SQL</h1><p class="sub">Day 2, lab sheet</p><div class="bars" aria-hidden="true"><i></i><i></i></div></div></div></header>
+<main id="main">
+<div class="wrap prose">
+<div class="meta"><span class="badge" title="Learning outcome 2">LO2</span><span class="chip">You build: component 3</span></div>
+<p>You build the star schema in schema <code>warehouse</code>, draw its diagram, load a small seed, and ask it the first questions.</p>
+<div class="table-wrap"><table class="meta-table">
+
+<tbody>
+<tr>
+<td>Learning outcomes</td>
+<td>LO2</td>
+</tr>
+<tr>
+<td>You build</td>
+<td>component 3, Star schema</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>your three questions from Day 1, and the database <code>thara</code> as Day 1 left it</td>
+</tr>
+<tr>
+<td>Today's deliverable</td>
+<td>working star schema, ERD screenshot and one query result</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<ol>
+<li><strong>Check your setup.</strong> Double-click <code>setup\0_check_setup.bat</code>. <span class="expect"><b class="expect-label">You should see</b> every line says PASS, including the lines for <code class="long">days\day-1\sql\d1_registration.sql</code> and <code class="long">days\day-2\reference\d2_schema_and_seed.sql</code>. If a line says FAIL, do what it says, then run the check again.</span></li>
+<li><strong>Start PostgreSQL.</strong> Double-click <code class="long">setup\1_start_postgres.bat</code>, and keep its window open. <span class="expect"><b class="expect-label">You should see</b> a PASS line that says <code>thara</code> holds the registration system.</span></li>
+<li><strong>Start DBeaver.</strong> Double-click <code class="long">setup\2_start_dbeaver.bat</code>, then open the connection <strong>thara (DWBI kit)</strong>. <span class="expect"><b class="expect-label">You should see</b> the database <code>thara</code>, with the schemas <code>registration</code> and <code>warehouse</code>.</span></li>
+<li><strong>Check your input.</strong> Open an SQL editor on <code>thara</code> and run <code class="long">SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'warehouse';</code> <span class="expect"><b class="expect-label">You should see</b> <code>0</code>, as at the end of Day 1. If it returns more than 0, tables were made earlier. Run the clean start, <code class="long">DROP TABLE IF EXISTS fact_enrollment, dim_student, dim_course, dim_date;</code> then run the check again.</span></li>
+</ol>
+<h2 id="objective">Objective</h2>
+<p>At the end of this lab, schema <code>warehouse</code> holds a working star: three dimensions, one fact table and the keys between them. It holds a small seed, and it answers its first questions.</p>
+<p>In this lab, the registration system and the warehouse share one database, <code>thara</code>, in two schemas. That is only so one portable server runs both. At the institute, the warehouse runs on its own server.</p>
+<div class="qc"><p class="qc-label">Quick check</p><p class="qc-q">After step 7, <code>dim_student</code> holds 6 rows. Which student has <code>student_key</code> 1?</p><ol class="qc-opts"><li>Student 1, because the key copies the student's number</li><li data-right="">Whichever student was inserted first, which is student 3010<span class="qc-key"> (answer)</span></li><li>The student with the lowest <code>student_id</code>, whatever the order of loading</li></ol><p class="qc-why"><strong>Why:</strong> A SERIAL key is a counter that the warehouse runs. It gives 1 to the first row inserted, 2 to the next, and so on. It is not the student's number.</p></div>
+<h2 id="steps">Steps</h2>
+<p>Every step says what to run, what you should see, and what to do if you do not see it. If you do not see the expected result, stop and fix that step before you go on. Run every step in the same SQL editor, one statement at a time, with Ctrl+Enter.</p>
+<p>Results are written the way psql prints them. In DBeaver, a row such as <code>dim_student | 6</code> is one row of the result grid, and an error starts with SQL Error. <a href="../../getting-started.html#running-sql-in-dbeaver">Getting started</a> shows how each result looks in DBeaver.</p>
+<div class="box note"><p>Two commands put things right, and the steps name them when you need them. The clean start, <code class="long">DROP TABLE IF EXISTS fact_enrollment, dim_student, dim_course, dim_date;</code>, removes the four tables, for when a table is wrong. The reset, <code class="long">TRUNCATE fact_enrollment, dim_student, dim_course, dim_date RESTART IDENTITY;</code>, empties them and starts every key at 1 again, for when the rows are wrong.</p></div>
+<p class="segment">Exercise 1: Create the star</p>
+<ol class="steps">
+<li data-n="1"><strong>Point the editor at the warehouse.</strong> Open an SQL editor on the database <code>thara</code>, and run:
+<code class="cmd">SET search_path TO warehouse;</code>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>SET</code>. In DBeaver, no error appears.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">syntax error at or near "warehouse"</code> means the word TO is missing. Type the line exactly: SET search_path TO warehouse;</span></li>
+<li data-n="2"><strong>Create the student dimension.</strong><pre tabindex="0"><code class="language-sql">CREATE TABLE dim_student (
+    student_key    SERIAL PRIMARY KEY,   -- surrogate key
+    student_id     INTEGER NOT NULL,     -- natural key from OLTP
+    first_name     VARCHAR(50),
+    last_name      VARCHAR(50),
+    email          VARCHAR(120),
+    date_of_birth  DATE,
+    nationality    VARCHAR(50)
+);
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>CREATE TABLE</code>. In DBeaver, no error appears.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">relation "dim_student" already exists</code> means the tables are there from an earlier try. Run the clean start, <code class="long">DROP TABLE IF EXISTS fact_enrollment, dim_student, dim_course, dim_date;</code> Then run steps 2 to 5 again.</span></li>
+<li data-n="3"><strong>Create the course dimension.</strong><pre tabindex="0"><code class="language-sql">CREATE TABLE dim_course (
+    course_key     SERIAL PRIMARY KEY,   -- surrogate key
+    course_id      INTEGER NOT NULL,     -- natural key from OLTP
+    course_name    VARCHAR(120),
+    department     VARCHAR(80),          -- denormalised onto every row
+    credits        INTEGER,
+    level          VARCHAR(20)
+);
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>CREATE TABLE</code>. In DBeaver, no error appears.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">syntax error at or near "course_name"</code> means a comma is missing at the end of the line before. Every column but the last ends with a comma.</span></li>
+<li data-n="4"><strong>Create the date dimension: one row per academic term.</strong> <code>full_date</code> is the first day of each term.<pre tabindex="0"><code class="language-sql">CREATE TABLE dim_date (           -- one row per academic term
+    date_key       SERIAL PRIMARY KEY,
+    full_date      DATE NOT NULL,     -- the first day of the term
+    semester       VARCHAR(20),
+    academic_year  VARCHAR(9),        -- e.g. '2023/2024'
+    month          INTEGER,           -- month of full_date
+    year           INTEGER,           -- calendar year of full_date
+    quarter        INTEGER            -- calendar quarter of full_date
+);
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>CREATE TABLE</code>. In DBeaver, no error appears.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">type "dtae" does not exist</code> means a type name is mistyped. Check each type against the command: DATE, VARCHAR, INTEGER.</span></li>
+<li data-n="5"><strong>Create the fact table last, because its foreign keys point at the three dimensions.</strong> Its last line writes the grain as a rule.<pre tabindex="0"><code class="language-sql">CREATE TABLE fact_enrollment (
+    enrollment_key    SERIAL PRIMARY KEY,
+    student_key       INTEGER NOT NULL REFERENCES dim_student(student_key),
+    course_key        INTEGER NOT NULL REFERENCES dim_course(course_key),
+    date_key          INTEGER NOT NULL REFERENCES dim_date(date_key),
+    grade             VARCHAR(2),          -- outcome: a letter, never added; empty until entered
+    enrollment_count  INTEGER NOT NULL DEFAULT 1,  -- additive measure: 1 on every row
+    CONSTRAINT fact_enrollment_one_per_grain
+        UNIQUE (student_key, course_key, date_key) -- the grain: one row per student, course and term
+);
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>CREATE TABLE</code>. In DBeaver, no error appears.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">relation "dim_students" does not exist</code> means a table name in REFERENCES is mistyped. The dimensions are dim_student, dim_course and dim_date.</span></li>
+</ol>
+<p class="segment">Exercise 2: Draw the diagram and load the seed</p>
+<ol class="steps" start="6">
+<li data-n="6">
+<p><strong>Open the diagram of schema <code>warehouse</code> and save it.</strong> In the Database Navigator, open <strong>thara (DWBI kit)</strong>, then <strong>Schemas</strong>. Right-click <code>warehouse</code>, then choose <strong>View Diagram</strong>. On the diagram's toolbar, choose <strong>Save diagram in external format</strong>. Choose PNG and save the file as <code>erd.png</code>.
+<span class="expect"><b class="expect-label">You should see</b> four tables. <code>fact_enrollment</code> has three lines, one to each of <code>dim_student</code>, <code>dim_course</code> and <code>dim_date</code>, and no line joins two dimensions. The file <code>erd.png</code> is saved.</span><span class="fails"><b class="expect-label">If it fails</b> tables with no lines between them mean the foreign keys are missing. Run the clean start, <code class="long">DROP TABLE IF EXISTS fact_enrollment, dim_student, dim_course, dim_date;</code> Then run steps 2 to 5 again.</span></p>
+<figure class="art"><svg aria-labelledby="erd-t erd-d" class="art-narrow" role="img" style="--art-vbw:290px" viewbox="0 0 290 300"><title id="erd-t">The diagram to expect</title><desc id="erd-d">Four tables. fact_enrollment, with 3 keys and 1 measure, has three key lines: to dim_student by student_key, to dim_course by course_key and to dim_date by date_key. No line joins two dimensions.</desc><rect fill="#FFFFFF" height="300" width="290"></rect><path d="M100 118 L70 66" stroke="#2B1D12" stroke-width="2.5"></path><path d="M190 118 L220 66" stroke="#2B1D12" stroke-width="2.5"></path><path d="M145 180 L145 232" stroke="#2B1D12" stroke-width="2.5"></path><rect fill="#FBF7F0" height="62" rx="8" stroke="#2B1D12" stroke-width="1.5" width="136" x="2" y="4"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="70.0" y="30">dim_student</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="middle" x="70.0" y="53">student_key</text><rect fill="#FBF7F0" height="62" rx="8" stroke="#2B1D12" stroke-width="1.5" width="136" x="152" y="4"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="220.0" y="30">dim_course</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="middle" x="220.0" y="53">course_key</text><rect fill="#EB5600" height="62" rx="8" stroke="#2B1D12" stroke-width="1.5" width="180" x="55" y="118"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="145.0" y="144">fact_enrollment</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="middle" x="145.0" y="167">3 keys, 1 measure</text><rect fill="#FBF7F0" height="62" rx="8" stroke="#2B1D12" stroke-width="1.5" width="136" x="77" y="232"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="145.0" y="258">dim_date</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="middle" x="145.0" y="281">date_key</text></svg><svg aria-labelledby="erdw-t erdw-d" class="art-wide" role="img" style="--art-w:520px" viewbox="0 0 520 200"><title id="erdw-t">The diagram to expect</title><desc id="erdw-d">Four tables. fact_enrollment, with 3 keys and 1 measure, has three key lines: to dim_student by student_key, to dim_course by course_key and to dim_date by date_key. No line joins two dimensions.</desc><rect fill="#FFFFFF" height="200" width="520"></rect><path d="M142 39 L160 39" stroke="#2B1D12" stroke-width="2.5"></path><path d="M360 39 L378 39" stroke="#2B1D12" stroke-width="2.5"></path><path d="M260 74 L260 126" stroke="#2B1D12" stroke-width="2.5"></path><rect fill="#FBF7F0" height="70" rx="8" stroke="#2B1D12" stroke-width="1.5" width="140" x="2" y="4"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="72.0" y="34">dim_student</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="middle" x="72.0" y="60">student_key</text><rect fill="#EB5600" height="70" rx="8" stroke="#2B1D12" stroke-width="1.5" width="200" x="160" y="4"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="260.0" y="34">fact_enrollment</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="middle" x="260.0" y="60">3 keys, 1 measure</text><rect fill="#FBF7F0" height="70" rx="8" stroke="#2B1D12" stroke-width="1.5" width="140" x="378" y="4"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="448.0" y="34">dim_course</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="middle" x="448.0" y="60">course_key</text><rect fill="#FBF7F0" height="70" rx="8" stroke="#2B1D12" stroke-width="1.5" width="140" x="190" y="126"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="260.0" y="156">dim_date</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="middle" x="260.0" y="182">date_key</text></svg><figcaption>The star: one fact, three dimensions, three lines. <a class="full art-narrow" href="img/warehouse-erd.svg">Open this diagram at full size</a><a class="full art-wide" href="img/warehouse-erd-wide.svg">Open this diagram at full size</a></figcaption></figure>
+</li>
+<li data-n="7">
+<p><strong>Load the student rows of the seed: 6 of the institute's 24 students.</strong> Their dates of birth come from the admissions registry, which Day 3 integrates. One date of birth is empty, written NULL: Day 3 shows why.</p>
+<pre tabindex="0"><code class="language-sql">INSERT INTO dim_student (student_id, first_name, last_name, email, date_of_birth, nationality) VALUES
+(3010, 'Lahiru', 'Peiris', 'lahiru.p@thara.example', NULL, 'Sri Lankan'),
+(3011, 'Achini', 'Rajapaksa', 'achini.r@thara.example', '2003-03-12', 'Sri Lankan'),
+(3012, 'Kasun', 'Dissanayake', 'kasun.d@thara.example', '1999-10-21', 'Sri Lankan'),
+(3013, 'Nadeesha', 'Ekanayake', 'nadeesha.e@thara.example', '2000-08-13', 'Sri Lankan'),
+(3014, 'Buddhika', 'Karunaratne', 'buddhika.k@thara.example', '2003-01-08', 'Sri Lankan'),
+(3015, 'Hansi', 'Weerasinghe', 'hansi.w@thara.example', '1999-04-19', 'Sri Lankan');
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> psql prints <code>INSERT 0 6</code>, and DBeaver shows Updated Rows 6. The 0 in psql's line is always 0.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">date/time field value out of range</code> means a date is not a real date or not written year-month-day. Copy the dates exactly.</span></p>
+</li>
+<li data-n="8">
+<p><strong>Load the course rows.</strong></p>
+<pre tabindex="0"><code class="language-sql">INSERT INTO dim_course (course_id, course_name, department, credits, level) VALUES
+(2001, 'Database Systems', 'Computing', 15, 'Level 4'),
+(2002, 'Web Development', 'Computing', 15, 'Level 4'),
+(2003, 'Object Oriented Programming', 'Computing', 20, 'Level 4'),
+(2004, 'Data Warehousing and Business Intelligence', 'Computing', 15, 'Level 4'),
+(2005, 'Financial Accounting', 'Business', 15, 'Level 4'),
+(2006, 'Marketing Principles', 'Business', 15, 'Level 4'),
+(2007, 'Networking Fundamentals', 'Computing', 20, 'Level 4');
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> psql prints <code>INSERT 0 7</code>, and DBeaver shows Updated Rows 7.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">syntax error at or near "Computing"</code> means the value before it lost its closing quote mark. Every name sits between two single quotes.</span></p>
+</li>
+<li data-n="9">
+<p><strong>Load the four terms.</strong></p>
+<pre tabindex="0"><code class="language-sql">INSERT INTO dim_date (full_date, semester, academic_year, month, year, quarter) VALUES
+('2023-09-01', 'Semester 1', '2023/2024', 9, 2023, 3),
+('2024-02-01', 'Semester 2', '2023/2024', 2, 2024, 1),
+('2024-09-01', 'Semester 1', '2024/2025', 9, 2024, 3),
+('2025-02-01', 'Semester 2', '2024/2025', 2, 2025, 1);
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> psql prints <code>INSERT 0 4</code>, and DBeaver shows Updated Rows 4.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">null value in column "full_date"</code> means a row has no date. full_date is NOT NULL: every term needs its date.</span></p>
+</li>
+<li data-n="10">
+<p><strong>Load the fact rows last: all 19 enrollments of those 6 students.</strong> Each row names a student, a course and a term by their surrogate keys.</p>
+<pre tabindex="0"><code class="language-sql">INSERT INTO fact_enrollment (student_key, course_key, date_key, grade, enrollment_count) VALUES
+(1, 1, 3, 'A', 1),
+(1, 2, 4, NULL, 1),
+(2, 4, 3, 'D', 1),
+(2, 5, 3, 'F', 1),
+(2, 7, 4, NULL, 1),
+(3, 1, 3, 'F', 1),
+(3, 3, 4, NULL, 1),
+(4, 2, 3, 'A', 1),
+(4, 4, 4, NULL, 1),
+(5, 1, 1, 'A', 1),
+(5, 6, 3, 'A', 1),
+(6, 3, 3, 'C', 1),
+(6, 7, 4, NULL, 1),
+(1, 4, 1, 'F', 1),
+(2, 5, 2, 'F', 1),
+(3, 1, 2, 'A', 1),
+(4, 7, 2, 'C', 1),
+(5, 3, 1, 'B', 1),
+(6, 1, 2, 'C', 1);
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> psql prints <code>INSERT 0 19</code>, and DBeaver shows Updated Rows 19.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">is not present in table "dim_date"</code> means a fact row points at a key that does not exist. Load all three dimensions first, and copy the keys exactly. <code class="long">Key (student_key)=(1) is not present</code> after a second try means the keys moved past 1. Run the reset, <code class="long">TRUNCATE fact_enrollment, dim_student, dim_course, dim_date RESTART IDENTITY;</code> Then run steps 7 to 10 once each. <code class="long">violates unique constraint "fact_enrollment_one_per_grain"</code> means the fact rows are loaded already. Run step 11 to check the counts.</span></p>
+</li>
+<li data-n="11">
+<p><strong>Count the rows in each table of the star.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT 'dim_student' AS table_name, COUNT(*) AS row_count FROM dim_student
+UNION ALL SELECT 'dim_course', COUNT(*) FROM dim_course
+UNION ALL SELECT 'dim_date', COUNT(*) FROM dim_date
+UNION ALL SELECT 'fact_enrollment', COUNT(*) FROM fact_enrollment;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>dim_student | 6</code>, <code>dim_course | 7</code>, <code>dim_date | 4</code> and <code>fact_enrollment | 19</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">relation "dim_student" does not exist</code> means the editor is not pointed at the warehouse. Run step 1 again. A count above 6, 7, 4 or 19, such as <code>dim_student | 12</code>, means a load step ran twice. Run the reset, <code class="long">TRUNCATE fact_enrollment, dim_student, dim_course, dim_date RESTART IDENTITY;</code> Then run steps 7 to 10 once each.</span></p>
+</li>
+</ol>
+<p class="segment">Exercise 3: Ask the first questions</p>
+<ol class="steps" start="12">
+<li data-n="12"><strong>Run the first analytical query: enrollments per term, the sum of the measure.</strong> The totals are smaller than Day 1's, because the seed holds 6 students, not 24.<pre tabindex="0"><code class="language-sql">SELECT dd.semester, dd.academic_year,
+       SUM(fe.enrollment_count) AS total_enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dd.semester, dd.academic_year
+ORDER BY dd.academic_year, dd.semester;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> four rows: <code class="long">Semester 1 | 2023/2024 | 3</code>, <code class="long">Semester 2 | 2023/2024 | 4</code>, <code class="long">Semester 1 | 2024/2025 | 7</code> and <code class="long">Semester 2 | 2024/2025 | 5</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">must appear in the GROUP BY clause</code> means a selected column is missing from GROUP BY. Group by semester and academic_year.</span></li>
+<li data-n="13"><strong>Ask a question by department.</strong> It needs 1 join, because department sits on dim_course. COUNT(*) gives the same totals as SUM(enrollment_count), because every row counts once.<pre tabindex="0"><code class="language-sql">SELECT dc.department, COUNT(*) AS total_enrollments
+FROM fact_enrollment fe
+JOIN dim_course dc ON fe.course_key = dc.course_key
+GROUP BY dc.department
+ORDER BY dc.department;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>Business | 3</code> and <code>Computing | 16</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">missing FROM-clause entry for table "dc"</code> means the JOIN to dim_course is missing. The alias dc must be defined before it is used.</span></li>
+</ol>
+<p>Now test the star against your questions. Work on your own. Take your three Day 1 questions. For each one, write which dimensions it groups by and which measure it adds up.</p>
+<p>You are finished when each question names its dimensions and its measure, or names the dimension or column the star still lacks.</p>
+<p>If you are stuck: a question about lecturers needs a fourth dimension, and the extension below adds it. Campus belongs on <code>dim_student</code>, but the registration system does not hold it, so Day 4 adds it from the admissions registry.</p>
+<p><strong>Optional extension.</strong> Add <code>dim_instructor</code>, and a key for it on the fact. Write the SQL yourself, from steps 2 and 5. The registration system's <code>instructors</code> table has the columns to copy.</p>
+<section class="mark prove"><h2 id="prove-it"><span class="mark-chip">PROVE IT</span> Prove it</h2>
+<p>Run these two checks in the same editor, and paste the output into your evidence.</p>
+<pre tabindex="0"><code class="language-sql">SELECT 'dim_student' AS table_name, COUNT(*) AS row_count FROM dim_student
+UNION ALL SELECT 'dim_course', COUNT(*) FROM dim_course
+UNION ALL SELECT 'dim_date', COUNT(*) FROM dim_date
+UNION ALL SELECT 'fact_enrollment', COUNT(*) FROM fact_enrollment;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>dim_student | 6</code>, <code>dim_course | 7</code>, <code>dim_date | 4</code>, <code>fact_enrollment | 19</code>.</span></p>
+<pre tabindex="0"><code class="language-sql">SELECT dd.semester, dd.academic_year,
+       SUM(fe.enrollment_count) AS total_enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dd.semester, dd.academic_year
+ORDER BY dd.academic_year, dd.semester;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>(4 rows)</code>, one row per term, with <code class="long">Semester 1 | 2024/2025 | 7</code> the largest.</span></p>
+</section><section class="mark break"><h2 id="break-it"><span class="mark-chip">BREAK IT</span> Break it</h2>
+<p>First, insert a fact row whose student does not exist yet.</p>
+<pre tabindex="0"><code class="language-sql">INSERT INTO fact_enrollment (student_key, course_key, date_key, grade, enrollment_count)
+VALUES (99, 1, 1, 'A', 1);
+</code></pre>
+<p>You see <code class="long">violates foreign key constraint "fact_enrollment_student_key_fkey"</code> and <code class="long">Key (student_key)=(99) is not present</code>. The error names the foreign key and the missing key value. There is nothing to undo: the row was refused. Load dimensions before facts.</p>
+<p>Second, record the same enrollment twice in the fact table.</p>
+<pre tabindex="0"><code class="language-sql">INSERT INTO fact_enrollment (student_key, course_key, date_key, grade, enrollment_count)
+VALUES (1, 1, 3, 'A', 1);
+</code></pre>
+<p>You see <code class="long">violates unique constraint "fact_enrollment_one_per_grain"</code>. The error names the grain rule: one student, one course and one term may have one row only. There is nothing to undo: the row was refused. On Day 3, the ETL removes duplicates before they reach the warehouse.</p>
+</section><section class="mark restore"><h2 id="if-your-result-is-wrong"><span class="mark-chip">IF WRONG</span> If your result is wrong</h2>
+<p>The correct output of today is in <code>reference/</code>: <a href="reference/d2_schema_and_seed.sql">d2_schema_and_seed.sql</a> builds the finished star with its seed. You may use it whenever you need to, and it costs you no marks. It means one bad result never blocks the rest of the module.</p>
+<p>To run it, double-click <code>setup\open_psql.bat</code> and run <code class="long">psql -d thara -f ..\days\day-2\reference\d2_schema_and_seed.sql</code>. <span class="expect"><b class="expect-label">You should see</b> the last lines are <code>INSERT 0 19</code> and <code>RESET</code>. It drops and rebuilds the four tables in schema <code>warehouse</code> only, so you can run it again. Then go back to step 11 in DBeaver and check the counts.</span></p>
+</section><h2 id="todays-deliverable">Today's deliverable</h2>
+<p>The plan names it: working star schema, ERD screenshot and one query result.</p>
+<p>That is three things, made by you alone. The working star is the four tables in your schema <code>warehouse</code>, with the seed, as Prove it shows. The ERD screenshot is <code>erd.png</code> from step 6. ERD means entity relationship diagram. The one query result is a screenshot of step 12's result. Save it as <code>day-2/step-12.png</code>.</p>
+<section class="mark evidence"><h2 id="evidence"><span class="mark-chip">EVIDENCE</span> Evidence</h2>
+<p>Keep these in folder <code>day-2</code> of your evidence repository. <a href="../../getting-started.html#your-evidence-repository">Getting started</a> shows how to make it.</p>
+<ul>
+<li>The diagram of schema <code>warehouse</code>, saved as <code>day-2/erd.png</code>.</li>
+<li>The result of step 12, saved as <code>day-2/step-12.png</code>.</li>
+<li>The output of the two Prove it checks.</li>
+</ul>
+</section><h2 id="thara-connection">Thara connection</h2>
+<p>The Head of Computing asked how many enrollments ended in a fail in each department. Today you built the star that answers it with one join, from <code>fact_enrollment</code> to <code>dim_course</code>. The Dean will look at your diagram and ask whether it can be read without help. Day 4 empties the star and loads every enrollment into it.</p>
+
+<section class="resources" aria-labelledby="h-res"><h2 id="h-res">Everything for this lab</h2><ul><li><a href="slides/day-2-lab.pdf">Slides for this lab (PDF)</a></li><li><a href="plays/p2-words.html">Words ladder: the day&#x27;s twelve words</a> (practice)</li><li><a href="plays/p2-1-fact-or-dimension.html">Fact or dimension?</a> (practice)</li><li><a href="plays/p2-2-the-second-load.html">The load that ran twice</a> (practice)</li><li><a href="plays/p2-quiz.html">Day quiz: ten Thara situations</a> (practice)</li></ul></section><div class="progress-box"><button class="btn" type="button" data-progress="d2l">Mark this lab as done</button><span class="progress-note">A record for you, saved only on this device. It never locks or unlocks anything.</span></div><nav class="pager" aria-label="Page navigation"><span>Previous: <a href="../../days/day-2/notes.html">Day 2 theory</a></span><span><a href="index.html">Day 2</a></span><span></span></nav>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p class="author">&copy; Niranga Dharmaratna, School of Computing &amp; Engineering, National Institute of Business Management</p>
+<p>Content licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>; code licensed MIT; Open Sans under the SIL Open Font Licence.</p>
+<p>Dates and submissions are announced for your cohort. The Thara Institute of Computing is fictional.</p>
+<p>Anything you mark as done is saved only on this device. Nothing leaves it.</p>
+</div></footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>
