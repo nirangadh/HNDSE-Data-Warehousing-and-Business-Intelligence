@@ -179,6 +179,48 @@
 </tbody>
 </table></div>
 <p>psql is the command-line client of PostgreSQL. You meet it in <code>open_psql.bat</code>, and it prints exactly what the lab sheets show.</p>
+<h2 id="running-a-notebook-in-jupyterlab">Running a notebook in JupyterLab</h2>
+<p>A notebook is a page of cells. Each cell holds code, and its output appears below it. The lab sheets give each cell's code.</p>
+<ol>
+<li><strong>Start Jupyter.</strong> Double-click <code class="long">setup\3_start_jupyter.bat</code>, and keep its window open. Your browser opens JupyterLab, in your <code>work</code> folder.</li>
+<li><strong>Open a notebook.</strong> The file list on the left shows the <code>work</code> folder. Double-click a folder to open it, then double-click the notebook. A notebook's name ends in <code>.ipynb</code>.</li>
+<li><strong>Run one cell.</strong> Click the cell, then press <strong>Shift+Enter</strong>. While it runs, the brackets beside it show a star. When it finishes, they show a number: the order in which the cells ran.</li>
+<li><strong>Run every cell.</strong> Choose <strong>Run</strong>, then <strong>Run All Cells</strong>. Every cell runs once, from the top.</li>
+<li><strong>Run the reset.</strong> Choose <strong>Kernel</strong>, then <strong>Restart Kernel and Run All Cells</strong>, then <strong>Restart</strong>. It empties the notebook's memory, then runs every cell once, in order. The lab sheets call this the reset.</li>
+<li><strong>Save.</strong> Press <strong>Ctrl+S</strong>. Save before you close the browser.</li>
+</ol>
+<p><strong>Where your files are.</strong> A notebook reads and writes files in its own folder. So keep each day's data files beside its notebook, in that day's folder inside <code>work</code>. A file the notebook saves appears there too, in the file list.</p>
+<p><strong>Why the order matters.</strong> A notebook remembers what each cell did, in the order you ran them. Run a cell twice, or out of order, and later cells see the wrong data. They print wrong counts, often with no error. When a count looks wrong, run the reset first.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What it means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A star in the brackets beside a cell</td>
+<td>the cell is still running</td>
+</tr>
+<tr>
+<td>A number in the brackets</td>
+<td>the cell has run; the number shows the order</td>
+</tr>
+<tr>
+<td>A box with a pink background</td>
+<td>a warning: the cell ran, but read the warning, because the result may be wrong</td>
+</tr>
+<tr>
+<td>Red text that ends with a name such as <code>KeyError</code></td>
+<td>an error: the cell stopped. The lab sheet's If it fails line names the cause</td>
+</tr>
+<tr>
+<td>A count written as <code>np.int64(...)</code></td>
+<td>pandas' way of showing a whole number: read the number in the brackets</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="metabase-the-first-time">Metabase, the first time</h2>
 <p>Metabase asks you to create an account the first time. It stays on your computer. Use any name and an address such as <code>you@thara.example</code>. Choose a password you will remember.</p>
 <p>To add the warehouse, choose <strong>PostgreSQL</strong>. Type host <code>localhost</code>, port <code>15432</code> or the number you set, database <code>thara</code> and user <code>postgres</code>. Leave the password empty.</p>
@@ -239,6 +281,11 @@
 <td>psql says <code class="long">No such file or directory</code></td>
 <td>psql started in another folder</td>
 <td>Use <code>cd</code> to go to the folder that holds the file, then run the command again</td>
+</tr>
+<tr>
+<td>Jupyter says <code class="long">No such file or directory</code></td>
+<td>The notebook is not in the folder that holds its data files</td>
+<td>Copy the data files into the notebook's folder, as the lab sheet says</td>
 </tr>
 <tr>
 <td>Windows asks about the firewall</td>

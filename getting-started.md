@@ -97,6 +97,29 @@ The lab sheets write each result the way psql prints it. This is how each one lo
 
 psql is the command-line client of PostgreSQL. You meet it in `open_psql.bat`, and it prints exactly what the lab sheets show.
 
+## Running a notebook in JupyterLab
+
+A notebook is a page of cells. Each cell holds code, and its output appears below it. The lab sheets give each cell's code.
+
+1. **Start Jupyter.** Double-click `setup\3_start_jupyter.bat`, and keep its window open. Your browser opens JupyterLab, in your `work` folder.
+2. **Open a notebook.** The file list on the left shows the `work` folder. Double-click a folder to open it, then double-click the notebook. A notebook's name ends in `.ipynb`.
+3. **Run one cell.** Click the cell, then press **Shift+Enter**. While it runs, the brackets beside it show a star. When it finishes, they show a number: the order in which the cells ran.
+4. **Run every cell.** Choose **Run**, then **Run All Cells**. Every cell runs once, from the top.
+5. **Run the reset.** Choose **Kernel**, then **Restart Kernel and Run All Cells**, then **Restart**. It empties the notebook's memory, then runs every cell once, in order. The lab sheets call this the reset.
+6. **Save.** Press **Ctrl+S**. Save before you close the browser.
+
+**Where your files are.** A notebook reads and writes files in its own folder. So keep each day's data files beside its notebook, in that day's folder inside `work`. A file the notebook saves appears there too, in the file list.
+
+**Why the order matters.** A notebook remembers what each cell did, in the order you ran them. Run a cell twice, or out of order, and later cells see the wrong data. They print wrong counts, often with no error. When a count looks wrong, run the reset first.
+
+| What you see | What it means |
+|---|---|
+| A star in the brackets beside a cell | the cell is still running |
+| A number in the brackets | the cell has run; the number shows the order |
+| A box with a pink background | a warning: the cell ran, but read the warning, because the result may be wrong |
+| Red text that ends with a name such as `KeyError` | an error: the cell stopped. The lab sheet's If it fails line names the cause |
+| A count written as `np.int64(...)` | pandas' way of showing a whole number: read the number in the brackets |
+
 ## Metabase, the first time
 
 Metabase asks you to create an account the first time. It stays on your computer. Use any name and an address such as `you@thara.example`. Choose a password you will remember.
@@ -146,6 +169,7 @@ The restore replaces everything in schema `warehouse`, including any table you m
 | PostgreSQL does not start after the kit folder was moved, or the computer was turned off | The server was not stopped, so a lock file was left | Run `1_start_postgres.bat` again: it removes the old lock file |
 | psql says `invalid command \restrict` | Another, older psql ran instead of the kit's | Use `open_psql.bat`, which runs the kit's own psql |
 | psql says `No such file or directory` | psql started in another folder | Use `cd` to go to the folder that holds the file, then run the command again |
+| Jupyter says `No such file or directory` | The notebook is not in the folder that holds its data files | Copy the data files into the notebook's folder, as the lab sheet says |
 | Windows asks about the firewall | A program tried to listen on the network | Choose **Cancel**. The kit only uses this computer, so it still works |
 | DBeaver asks to download a driver and cannot | The computer has no internet | In DBeaver, open **Database**, then **Driver Manager**. Edit **PostgreSQL**, open **Libraries** and add the file in `tools\jdbc` |
 | The browser cannot open `http://localhost:3300` | Metabase has not finished starting, or the address is mistyped | Wait for `Metabase Initialization COMPLETE` in its window, then try again |

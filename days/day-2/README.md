@@ -6,6 +6,7 @@
 - [Lab slides: Build the star in SQL](slides/day-2-lab.pdf) (PDF)
 - [Notes](notes.md): read before the lab
 - [Lab sheet](lab.md): steps, prove it, break it, and what to do if your result is wrong
+- The correct output, in reference: [d2_schema_and_seed.sql](reference/d2_schema_and_seed.sql)
 - Interactive visuals. They run in the browser: open them from the [course website](https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-2/), because GitHub shows them as code.
   - [Star schema explorer](artefacts/star-schema-explorer.html)
 

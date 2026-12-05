@@ -6,6 +6,8 @@
 - [Lab slides: Same question, two systems](slides/day-1-lab.pdf) (PDF)
 - [Notes](notes.md): read before the lab
 - [Lab sheet](lab.md): steps, prove it, break it, and what to do if your result is wrong
+- SQL: [d1_registration.sql](sql/d1_registration.sql)
+- The correct output, in reference: [d1_requirements_reference.html](reference/d1_requirements_reference.html), [d1_requirements_reference.md](reference/d1_requirements_reference.md)
 - Interactive visuals. They run in the browser: open them from the [course website](https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-1/), because GitHub shows them as code.
   - [Same question, two designs](artefacts/oltp-vs-warehouse.html)
 
