@@ -143,6 +143,43 @@
 <h3 id="conformed-dataset">conformed dataset</h3>
 <p>A dataset that follows one set of rules for every value and key, ready to load into the warehouse.
 <em>Thara example:</em> <code class="long">enrollments_conformed.csv</code> has 73 rows and 24 columns, one row per enrollment.</p>
+<h2 id="day-4">Day 4</h2>
+<h3 id="data-reduction">data reduction</h3>
+<p>Making the warehouse smaller by leaving out what it does not need, while keeping every detail its grain promises.
+<em>Thara example:</em> The star leaves out five columns of the conformed file, yet <code>fact_enrollment</code> keeps all 73 enrollments.</p>
+<h3 id="attribute-selection">attribute selection</h3>
+<p>The form of data reduction that keeps only the columns the star has a place for.
+<em>Thara example:</em> <code>term_label</code> is not loaded, because <code>dim_date</code> already holds the semester and the academic year.</p>
+<h3 id="aggregate-table">aggregate table</h3>
+<p>A stored summary built on top of the fact table. It can always be rebuilt from the fact, and never replaces it.
+<em>Thara example:</em> A table of enrollments per department and year would hold Business 18 and Computing 55.</p>
+<h3 id="sequence">sequence</h3>
+<p>The counter behind a SERIAL column, which hands out the next key. Backslash-copy writes its own keys and never moves it.
+<em>Thara example:</em> After the load, <code>setval</code> moves the course sequence to 7, so the next new course gets key 8.</p>
+<h3 id="slowly-changing-dimension">slowly changing dimension</h3>
+<p>A dimension whose values change over time. Type 1 overwrites the old value; Type 2 adds a new row with a new key, so history is kept.
+<em>Thara example:</em> Overwrite student 3001's campus with Kandy, and Colombo's enrollments fall from 24 to 20.</p>
+<h3 id="olap-cube">OLAP cube</h3>
+<p>The set of query shapes a star can answer, with the dimensions as edges and the measure in the cells. MOLAP stores it precomputed, ROLAP computes it from tables, and HOLAP mixes the two.
+<em>Thara example:</em> Terms, courses and campuses are the edges, and enrollments fill the cells.</p>
+<h3 id="slice">slice</h3>
+<p>An OLAP operation that fixes one value of one dimension.
+<em>Thara example:</em> Fix Semester 1 of 2024/2025, and the departments show Business 6 and Computing 25.</p>
+<h3 id="dice">dice</h3>
+<p>An OLAP operation that fixes values on several dimensions at once, cutting a smaller cube from the whole.
+<em>Thara example:</em> Computing courses, 2024/2025, Colombo and Kandy only: 7, 5, 6 and 2 by campus and term.</p>
+<h3 id="drill-down">drill down</h3>
+<p>An OLAP operation that adds detail, by grouping on a finer level or one more dimension.
+<em>Thara example:</em> 2023/2024 splits into its two terms, 10 and 11.</p>
+<h3 id="roll-up">roll up</h3>
+<p>An OLAP operation that removes detail, by grouping on a coarser level. It adds an additive measure together.
+<em>Thara example:</em> The four terms add up to 21 and 52 by year, and 73 in total.</p>
+<h3 id="pivot">pivot</h3>
+<p>An OLAP operation that turns the values of one column into columns of their own.
+<em>Thara example:</em> One column per academic year shows Database Systems with 7 and 11.</p>
+<h3 id="non-additive-measure">non-additive measure</h3>
+<p>A measure that cannot be added across a dimension, so it is counted again at each level.
+<em>Thara example:</em> 2023/2024 had 7 students in Semester 1 and 8 in Semester 2, but 14 in the year.</p>
 <nav class="pager" aria-label="Page navigation"><span></span><span><a href="index.html">All days</a></span><span></span></nav>
 </div>
 </main>

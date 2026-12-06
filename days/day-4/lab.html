@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="hndse-dwbi-site">
+<title>Lab 4: Load the warehouse | Data Warehousing and Business Intelligence</title>
+<meta name="author" content="Niranga Dharmaratna">
+<meta name="description" content="Day 4 lab sheet: Load the warehouse. You reduce yesterday&#x27;s conformed file to the four tables of the star, and give every row a key that belongs...">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-4/lab.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Data Warehousing and Business Intelligence">
+<meta property="og:title" content="Lab 4: Load the warehouse">
+<meta property="og:description" content="Day 4 lab sheet: Load the warehouse. You reduce yesterday&#x27;s conformed file to the four tables of the star, and give every row a key that belongs...">
+<meta property="og:url" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-4/lab.html">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Dean, the Registrar and the Head of Computing of the Thara Institute of Computing at a whiteboard, with two students.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","author":{"@type":"Person","affiliation":{"@type":"Organization","name":"School of Computing & Engineering, National Institute of Business Management"},"name":"Niranga Dharmaratna"},"description":"Day 4 lab sheet: Load the warehouse. You reduce yesterday's conformed file to the four tables of the star, and give every row a key that belongs...","inLanguage":"en-GB","isAccessibleForFree":true,"isPartOf":{"@id":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/#course","@type":"Course","name":"Data Warehousing and Business Intelligence","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/"},"learningResourceType":"Lab sheet","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","name":"Lab 4: Load the warehouse","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-4/lab.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/","name":"Data Warehousing and Business Intelligence","position":1},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-4/","name":"Day 4","position":2},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-4/lab.html","name":"Lab 4: Load the warehouse","position":3}]}</script>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="wrap"><div><p class="eyebrow"><a href="../../index.html">Data Warehousing and Business Intelligence | Level 4</a></p><h1>Load the warehouse</h1><p class="sub">Day 4, lab sheet</p><div class="bars" aria-hidden="true"><i></i><i></i></div></div></div></header>
+<main id="main">
+<div class="wrap prose">
+<div class="meta"><span class="badge" title="Learning outcome 3">LO3</span><span class="badge" title="Learning outcome 4">LO4</span><span class="chip">You build: component 5</span><span class="chip">You build: component 6</span></div>
+<p>You reduce yesterday's conformed file to the four tables of the star, and give every row a key that belongs to the warehouse. Then you load them with psql, and ask the warehouse its first roll-up question.</p>
+<div class="table-wrap"><table class="meta-table">
+
+<tbody>
+<tr>
+<td>Learning outcomes</td>
+<td>LO3, LO4</td>
+</tr>
+<tr>
+<td>You build</td>
+<td>component 5, Loaded warehouse, and component 6, OLAP query shapes</td>
+</tr>
+<tr>
+<td>Input</td>
+<td><code class="long">enrollments_conformed.csv</code>, from <code>work\day-3</code> or <code>days\day-3\reference</code></td>
+</tr>
+<tr>
+<td>Today's deliverable</td>
+<td>populated warehouse, before and after quality table, first roll-up query</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<p>You work in your own folder, <code>work\day-4</code>, never in <code>days</code>. A new download of the module files replaces everything in <code>days</code>.</p>
+<ol>
+<li><strong>Check your setup.</strong> Double-click <code>setup\0_check_setup.bat</code>. <span class="expect"><b class="expect-label">You should see</b> every line says PASS, including the lines for <code class="long">days\day-2\reference\d2_schema_and_seed.sql</code>, <code class="long">days\day-3\reference\enrollments_conformed.csv</code> and <code class="long">days\day-4\reference\dw_complete.sql</code>. If a line says FAIL, do what it says, then run the check again.</span></li>
+<li><strong>Make your Day 4 folder.</strong> In File Explorer, open your kit folder, then <code>work</code>. Press Ctrl+Shift+N to make a new folder, type <code>day-4</code>, and press Enter. <span class="expect"><b class="expect-label">You should see</b> an empty folder, <code>work\day-4</code>.</span></li>
+<li><strong>Copy your conformed file.</strong> Open <code>work\day-3</code>. Click <code class="long">enrollments_conformed.csv</code>, press Ctrl+C, open <code>work\day-4</code> and press Ctrl+V. Copy it, never move it: it is part of your Day 3 evidence. <span class="expect"><b class="expect-label">You should see</b> <code class="long">enrollments_conformed.csv</code> in <code>work\day-4</code>, and still in <code>work\day-3</code>. If you have no file of your own, copy <code class="long">days\day-3\reference\enrollments_conformed.csv</code> instead. Both give the same warehouse.</span></li>
+<li><strong>Copy the skeleton notebook.</strong> Open <code>days\day-4\notebooks</code>. Click <code>d4_load_skeleton.ipynb</code>, press Ctrl+C, open <code>work\day-4</code> and press Ctrl+V. Work only in this copy. <span class="expect"><b class="expect-label">You should see</b> two files in <code>work\day-4</code>.</span></li>
+<li><strong>Start Jupyter, open the notebook and run its first cell.</strong> Double-click <code class="long">setup\3_start_jupyter.bat</code>, and keep its window open. In the file list on the left, double-click <code>day-4</code>, then <code>d4_load_skeleton.ipynb</code>. Click the first code cell, Checkpoint 0, and press Shift+Enter. <span class="expect"><b class="expect-label">You should see</b> <code class="long">Checkpoint 0 passed: enrollments_conformed.csv has 73 rows and 24 columns.</code> If it stops with an error, the error says which file to copy. Copy it, then run the reset.</span></li>
+</ol>
+<figure class="art"><svg aria-labelledby="jrn-t jrn-d" class="art-narrow" role="img" style="--art-vbw:320px" viewbox="0 0 320 566.1"><title id="jrn-t">Where the Day 4 files go</title><desc id="jrn-d">Copy enrollments_conformed.csv from work\day-3, and the skeleton notebook from days\day-4\notebooks, into work\day-4. The notebook saves four CSV files beside them. psql moves into work\day-4 and loads the four files into the warehouse. The restore reads dw_complete.sql from days\day-4\reference.</desc><rect fill="#FFFFFF" height="566.1" width="320"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="160" y="22">Where the Day 4 files go</text><rect fill="#FFFFFF" height="61.5" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="46.1"></rect><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="71.1">work\day-3</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="90.6">enrollments_conformed.csv</text><rect fill="#FFFFFF" height="61.5" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="115.6"></rect><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="140.6">days\day-4\notebooks</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="160.1">d4_load_skeleton.ipynb</text><path d="M160 185.1 L160 211.1" stroke="#2B1D12" stroke-width="2.5"></path><path d="M160 211.1 L164.8 201.2 L155.2 201.2 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="173" y="204.1">copy, never move</text><rect fill="#EB5600" height="159.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="217.1"></rect><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="242.1">work\day-4</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="261.6">enrollments_conformed.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="start" x="16" y="281.1">d4_load_skeleton.ipynb</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="300.6">the notebook saves</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="320.1">dim_student.csv, dim_course.csv,</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="339.6">dim_date.csv,</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="700" text-anchor="start" x="16" y="359.1">fact_enrollment.csv</text><path d="M160 380.1 L160 404.1" stroke="#2B1D12" stroke-width="2.5"></path><path d="M160 404.1 L164.8 394.2 L155.2 394.2 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="middle" x="160" y="426.1">psql: \cd day-4, then</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="15" font-weight="400" text-anchor="middle" x="160" y="445.6">backslash-copy</text><rect fill="#FFFFFF" height="42.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="467.1"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="16" y="492.1">schema warehouse, database thara</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160" y="533.1">the restore reads</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160" y="552.6">days\day-4\reference\dw_complete.sql</text></svg><svg aria-labelledby="jrnw-t jrnw-d" class="art-wide" role="img" style="--art-w:584px" viewbox="0 0 584 570.6"><title id="jrnw-t">Where the Day 4 files go</title><desc id="jrnw-d">Copy enrollments_conformed.csv from work\day-3, and the skeleton notebook from days\day-4\notebooks, into work\day-4. The notebook saves four CSV files beside them. psql moves into work\day-4 and loads the four files into the warehouse. The restore reads dw_complete.sql from days\day-4\reference.</desc><rect fill="#FFFFFF" height="570.6" width="584"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="292" y="26">Where the Day 4 files go</text><rect fill="#FFFFFF" height="71.4" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="42"></rect><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="70">work\day-3</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="93.4">enrollments_conformed.csv</text><rect fill="#FFFFFF" height="71.4" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="121.4"></rect><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="149.4">days\day-4\notebooks</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="172.8">d4_load_skeleton.ipynb</text><path d="M292 198.8 L292 228.8" stroke="#2B1D12" stroke-width="2.5"></path><path d="M292 228.8 L296.8 218.9 L287.2 218.9 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="306" y="220.8">copy, never move</text><rect fill="#EB5600" height="165.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="234.8"></rect><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="262.8">work\day-4</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="286.2">enrollments_conformed.csv</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="start" x="16" y="309.6">d4_load_skeleton.ipynb</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="333.0">the notebook saves</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="356.4">dim_student.csv, dim_course.csv, dim_date.csv,</text><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="700" text-anchor="start" x="16" y="379.8">fact_enrollment.csv</text><path d="M292 403.8 L292 429.8" stroke="#2B1D12" stroke-width="2.5"></path><path d="M292 429.8 L296.8 419.9 L287.2 419.9 Z" fill="#2B1D12"></path><text class="art-label" fill="#2B1D12" font-family="Courier New, monospace" font-size="18" font-weight="400" text-anchor="middle" x="292" y="453.8">psql: \cd day-4, then backslash-copy</text><rect fill="#FFFFFF" height="48.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="479.2"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="16" y="507.2">schema warehouse, database thara</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="292" y="555.2">the restore reads days\day-4\reference\dw_complete.sql</text></svg><figcaption>Copy, never move. The notebook and psql both work in work\day-4. <a class="full art-narrow" href="img/files-journey.svg">Open this diagram at full size</a><a class="full art-wide" href="img/files-journey-wide.svg">Open this diagram at full size</a></figcaption></figure>
+<h2 id="objective">Objective</h2>
+<p>At the end of this lab, the warehouse holds 20 students, 7 courses, 4 terms and 73 enrollments. You load them yourself, then restore the reference copy. Your quality table shows what the load did to Day 3's checks. And the warehouse has answered its first roll-up question: enrollments per term, per year and in total.</p>
+<div class="qc"><p class="qc-label">Quick check</p><p class="qc-q">At step 11, a classmate's psql prints <code class="long">dim_student.csv: No such file or directory</code>. The notebook saved all four files, and step 5 printed <code>(20, 11)</code>. What happened?</p><ol class="qc-opts"><li>The files were saved with their index, so psql cannot read them</li><li data-right="">psql is still in <code>work</code>, because step 7 was skipped, so it looks for the file in the wrong folder<span class="qc-key"> (answer)</span></li><li>Step 10 was skipped, so the table still holds the Day 2 rows</li></ol><p class="qc-why"><strong>Why:</strong> Backslash-copy reads the file from the folder psql is in. <code>open_psql</code> starts in <code>work</code>, and the files are in <code>work\day-4</code>. Step 7, <code>\cd day-4</code>, moves psql there.</p></div>
+<h2 id="steps">Steps</h2>
+<p>Every step says what to run, what you should see, and what to do if you do not see it. If you do not see the expected result, stop and fix that step before you go on.</p>
+<p>Today uses two tools. Steps 1 to 5 run in your notebook, one cell each: copy the step's command into the empty cell below it, then press Shift+Enter. Steps 6 to 20 run in psql, in the window that <code>setup\open_psql.bat</code> opens, apart from step 17, which runs a launcher. psql is not DBeaver: backslash-copy runs only in psql. psql prints its results as text, in the <code>name | value</code> form these steps show.</p>
+<div class="box note"><p>Two commands put things right, and the steps name them when you need them. In the notebook, the reset is <strong>Kernel</strong>, then <strong>Restart Kernel and Run All Cells</strong>, then <strong>Restart</strong>. In psql, the Day 2 rebuild is one line, typed at the <code>thara=#</code> prompt once step 7 has moved psql into <code>work\day-4</code>:</p><p><code class="long">\i ../../days/day-2/reference/d2_schema_and_seed.sql</code></p><p>It puts the four warehouse tables back as Day 2 left them, with 6, 7, 4 and 19 rows, and ends with <code>RESET</code>. Then go on from step 8, because the rebuild also resets where psql points.</p></div>
+<div class="partbar" data-part="1" role="separator"><span class="part-n">Part 1</span><span class="part-title">Reduction and load</span></div>
+<p class="segment">Exercise 1: Check and reduce</p>
+<p>These steps run in your notebook, at the <code>[ ]:</code> prompt. Step 1 goes in the empty cell after Checkpoint 0.</p>
+<ol class="steps">
+<li data-n="1"><strong>Check yesterday's output against the Day 3 numbers.</strong><pre tabindex="0"><code class="language-python">import pandas as pd
+conf = pd.read_csv("enrollments_conformed.csv")
+conf = conf.sort_values("enrollment_id")
+conf.shape
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>(73, 24)</code></span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">No such file or directory</code> means enrollments_conformed.csv is not beside the notebook. Copy your own file from work\day-3 into work\day-4, as Before you start says. <code>(78, 24)</code> means your file still holds the 5 repeated enrollments. Copy days\day-3\reference\enrollments_conformed.csv into work\day-4, let it replace yours, then run the reset.</span></li>
+<li data-n="2"><strong>Reduce to the student dimension: one row per student, a blank filled from another row of the same student, keys from 1.</strong><pre tabindex="0"><code class="language-python">dim_student = (conf.groupby("student_id", as_index=False)
+               [["first_name", "last_name", "student_email", "date_of_birth", "nationality",
+                 "gender", "campus", "programme", "entry_year"]].first()
+               .rename(columns={"student_email": "email"}))
+dim_student["entry_year"] = dim_student["entry_year"].astype("Int64")
+dim_student.insert(0, "student_key", range(1, len(dim_student) + 1))
+print(len(dim_student))
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>20</code></span><span class="fails"><b class="expect-label">If it fails</b> <code>Columns not found</code> means a column name is mistyped. Print conf.columns and copy the names exactly.</span></li>
+<li data-n="3"><strong>Reduce to the course dimension, taking the most common value per course, and build the four terms.</strong><pre tabindex="0"><code class="language-python">COURSE_COLS = ["course_name", "department", "credits", "level"]
+dim_course = conf.groupby("course_id", as_index=False)[COURSE_COLS].agg(lambda s: s.mode()[0])
+dim_course.insert(0, "course_key", range(1, len(dim_course) + 1))
+dim_date = pd.DataFrame({
+    "full_date": ["2023-09-01", "2024-02-01", "2024-09-01", "2025-02-01"],
+    "semester": ["Semester 1", "Semester 2", "Semester 1", "Semester 2"],
+    "academic_year": ["2023/2024", "2023/2024", "2024/2025", "2024/2025"],
+    "month": [9, 2, 9, 2], "year": [2023, 2024, 2024, 2025], "quarter": [3, 1, 3, 1]})
+dim_date.insert(0, "date_key", range(1, 5))
+print(len(dim_course), len(dim_date))
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>7 4</code></span><span class="fails"><b class="expect-label">If it fails</b> <code>10</code> instead of 7 means you kept every distinct combination of course columns. The 3 rows that disagree with their course each made a row; take the mode per course_id.</span></li>
+<li data-n="4"><strong>Build the fact: look up the three surrogate keys for each conformed row.</strong><pre tabindex="0"><code class="language-python">fact = (conf.merge(dim_student[["student_key", "student_id"]], on="student_id")
+            .merge(dim_course[["course_key", "course_id"]], on="course_id")
+            .merge(dim_date[["date_key", "semester", "academic_year"]], on=["semester", "academic_year"]))
+fact = fact.sort_values("enrollment_id")
+fact.insert(0, "enrollment_key", range(1, len(fact) + 1))
+fact_enrollment = fact[["enrollment_key", "student_key", "course_key", "date_key", "grade", "enrollment_count"]]
+print(len(fact_enrollment))
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>73</code>: the grain is kept.</span><span class="fails"><b class="expect-label">If it fails</b> <code>146</code> means the date lookup matched on semester alone, so every row matched two terms. Match on semester and academic_year together. <code>78</code> means your conformed file repeats 5 enrollments. Use the reference file, as step 1 says.</span></li>
+<li data-n="5"><strong>Save the four files for psql, without the index.</strong><pre tabindex="0"><code class="language-python">for name, table in [("dim_student", dim_student), ("dim_course", dim_course),
+                    ("dim_date", dim_date), ("fact_enrollment", fact_enrollment)]:
+    table.to_csv(f"{name}.csv", index=False)
+print(pd.read_csv("dim_student.csv").shape)
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>(20, 11)</code></span><span class="fails"><b class="expect-label">If it fails</b> <code>(20, 12)</code> means a file was written with its index. Add index=False to to_csv and save again.</span></li>
+</ol>
+<p class="segment">Exercise 2: Load with psql</p>
+<p>These steps run in psql. Step 6 starts it; from step 7 on, type each command at the <code>thara=#</code> prompt and press Enter.</p>
+<ol class="steps" start="6">
+<li data-n="6"><strong>Start psql. Double-click setup\open_psql.bat, then type the command in its window and press Enter.</strong>
+<code class="cmd">psql -d thara</code>
+<span class="expect"><b class="expect-label">You should see</b> The prompt changes to <code>thara=#</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>Connection refused</code> means PostgreSQL is not running. Double-click setup\1_start_postgres.bat, then type the command again.</span></li>
+<li data-n="7"><strong>Move psql into your Day 4 folder, where the notebook saved the four files.</strong>
+<code class="cmd">\cd day-4</code>
+<span class="expect"><b class="expect-label">You should see</b> psql prints nothing, and the prompt <code>thara=#</code> comes back.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">could not change directory to "day-4"</code> means psql did not start in the work folder. Type \q, open a new open_psql window, and go back to step 6.</span></li>
+<li data-n="8"><strong>Point psql at the warehouse.</strong>
+<code class="cmd">SET search_path TO warehouse;</code>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>SET</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">syntax error at or near "warehouse"</code> means the word TO is missing. Type the line exactly.</span></li>
+<li data-n="9"><strong>Add the registry's four columns to dim_student. date_of_birth and nationality are already there from Day 2.</strong><pre tabindex="0"><code class="language-sql">ALTER TABLE dim_student
+    ADD COLUMN gender VARCHAR(10),
+    ADD COLUMN campus VARCHAR(20),
+    ADD COLUMN programme VARCHAR(40),
+    ADD COLUMN entry_year INTEGER;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>ALTER TABLE</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">column "gender" of relation "dim_student" already exists</code> means the load ran before. <code class="long">relation "dim_student" does not exist</code> means the Day 2 tables are missing. For either, run the Day 2 rebuild, then go on from step 8.</span></li>
+<li data-n="10"><strong>Clear the Day 2 seed and reset every SERIAL sequence to 1.</strong><pre tabindex="0"><code class="language-sql">TRUNCATE fact_enrollment, dim_student, dim_course, dim_date RESTART IDENTITY;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>TRUNCATE TABLE</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">cannot truncate a table referenced in a foreign key constraint</code> means fact_enrollment is missing from the list. Truncate all four tables in one statement.</span></li>
+<li data-n="11"><strong>Load the student dimension with backslash-copy, which reads the file from your computer.</strong><pre tabindex="0"><code class="language-sql">\copy dim_student (student_key, student_id, first_name, last_name, email, date_of_birth, nationality, gender, campus, programme, entry_year) FROM 'dim_student.csv' WITH (FORMAT csv, HEADER true)
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>COPY 20</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">No such file or directory</code> means psql is not in work\day-4. Run step 7, then this step again. <code class="long">duplicate key value violates unique constraint "dim_student_pkey"</code> means the table still holds rows. Run the Day 2 rebuild, then go on from step 8.</span></li>
+<li data-n="12"><strong>Load the course dimension.</strong><pre tabindex="0"><code class="language-sql">\copy dim_course (course_key, course_id, course_name, department, credits, level) FROM 'dim_course.csv' WITH (FORMAT csv, HEADER true)
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>COPY 7</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">duplicate key value violates unique constraint "dim_course_pkey"</code> means the file was loaded before. Run the Day 2 rebuild, then go on from step 8.</span></li>
+<li data-n="13"><strong>Load the date dimension.</strong><pre tabindex="0"><code class="language-sql">\copy dim_date (date_key, full_date, semester, academic_year, month, year, quarter) FROM 'dim_date.csv' WITH (FORMAT csv, HEADER true)
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>COPY 4</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">invalid input syntax for type integer: "date_key"</code> means HEADER true is missing, so the header line was read as data. Copy the line exactly.</span></li>
+<li data-n="14"><strong>Load the fact last: its foreign keys need the dimension rows to exist.</strong><pre tabindex="0"><code class="language-sql">\copy fact_enrollment (enrollment_key, student_key, course_key, date_key, grade, enrollment_count) FROM 'fact_enrollment.csv' WITH (FORMAT csv, HEADER true)
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>COPY 73</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">violates foreign key constraint</code> means a dimension is not loaded yet. A failed copy loads nothing, so run steps 11 to 13, then this step. <code>fact_enrollment_pkey</code> means the fact was loaded before: run the Day 2 rebuild, then go on from step 8. <code class="long">fact_enrollment_one_per_grain</code> means your file repeats enrollments: see step 4.</span></li>
+<li data-n="15"><strong>Move each sequence to its largest key, so the next INSERT gets a new key.</strong><pre tabindex="0"><code class="language-sql">SELECT setval('dim_student_student_key_seq', (SELECT MAX(student_key) FROM dim_student)) AS students,
+       setval('dim_course_course_key_seq', (SELECT MAX(course_key) FROM dim_course)) AS courses,
+       setval('dim_date_date_key_seq', (SELECT MAX(date_key) FROM dim_date)) AS terms,
+       setval('fact_enrollment_enrollment_key_seq', (SELECT MAX(enrollment_key) FROM fact_enrollment)) AS facts;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> One row: <code>20 | 7 | 4 | 73</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">relation "dim_student_seq" does not exist</code> means a sequence name is wrong. A SERIAL sequence is named table_column_seq, for example dim_student_student_key_seq.</span></li>
+<li data-n="16"><strong>Count the rows in each table of the loaded warehouse.</strong><pre tabindex="0"><code class="language-sql">SELECT 'dim_student' AS table_name, COUNT(*) AS row_count FROM dim_student
+UNION ALL SELECT 'dim_course', COUNT(*) FROM dim_course
+UNION ALL SELECT 'dim_date', COUNT(*) FROM dim_date
+UNION ALL SELECT 'fact_enrollment', COUNT(*) FROM fact_enrollment;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>dim_student | 20</code>, <code>dim_course | 7</code>, <code>dim_date | 4</code> and <code>fact_enrollment | 73</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">relation "dim_student" does not exist</code> means psql is not pointed at the warehouse. Run step 8 again.</span></li>
+</ol>
+<p class="segment">Exercise 3: Restore and recount</p>
+<p>Step 17 runs a launcher from the <code>setup</code> folder. Steps 18 and 19 run in psql again.</p>
+<ol class="steps" start="17">
+<li data-n="17"><strong>Checkpoint: type \q to quit psql. Then double-click setup\restore_warehouse.bat, so every warehouse in the room is the same before OLAP.</strong>
+<span class="expect"><b class="expect-label">You should see</b> The window shows some setval tables, then <code class="long">Rows: dim_student, dim_course, dim_date, fact_enrollment = 20 7 4 73</code> and <code class="long">PASS  The warehouse is restored: 20, 7, 4 and 73 rows.</code> Press any key to close it.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">FAIL  PostgreSQL is not running</code> means the server stopped. Double-click setup\1_start_postgres.bat, then restore again. If you typed psql -d thara -f dw_complete.sql at the <code>thara=#</code> prompt, psql shows <code>thara-#</code> and waits. Type \r and press Enter, then \q, and use the launcher.</span></li>
+<li data-n="18"><strong>In the open_psql window, start psql again, as in step 6. Then point it at the warehouse.</strong>
+<code class="cmd">SET search_path TO warehouse;</code>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>SET</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">syntax error at or near "warehouse"</code> means the word TO is missing. Type the line exactly.</span></li>
+<li data-n="19"><strong>Count Day 3's six checks again, in the loaded warehouse. These counts fill the third column of your quality table.</strong><pre tabindex="0"><code class="language-sql">SELECT 'rows' AS check_name, COUNT(*) AS in_the_warehouse FROM fact_enrollment
+UNION ALL SELECT 'repeated enrollments', COUNT(*) - COUNT(DISTINCT (student_key, course_key, date_key))
+FROM fact_enrollment
+UNION ALL SELECT 'semester spellings', COUNT(DISTINCT semester) FROM dim_date
+UNION ALL SELECT 'blank grades, term still running', COUNT(*)
+FROM fact_enrollment fe JOIN dim_date dd ON fe.date_key = dd.date_key
+WHERE fe.grade IS NULL AND dd.semester = 'Semester 2' AND dd.academic_year = '2024/2025'
+UNION ALL SELECT 'blank grades, terms ended', COUNT(*)
+FROM fact_enrollment fe JOIN dim_date dd ON fe.date_key = dd.date_key
+WHERE fe.grade IS NULL AND NOT (dd.semester = 'Semester 2' AND dd.academic_year = '2024/2025')
+UNION ALL SELECT 'grades outside A to F', COUNT(*)
+FROM fact_enrollment WHERE grade IS NOT NULL AND grade NOT IN ('A', 'B', 'C', 'D', 'F')
+UNION ALL SELECT 'credits outside 15 or 20', COUNT(*) FROM dim_course WHERE credits NOT IN (15, 20);
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>rows | 73</code>, <code>repeated enrollments | 0</code>, <code>semester spellings | 2</code>, <code class="long">blank grades, term still running | 14</code>, <code class="long">blank grades, terms ended | 4</code>, <code class="long">grades outside A to F | 1</code> and <code class="long">credits outside 15 or 20 | 0</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">relation "fact_enrollment" does not exist</code> means psql is not pointed at the warehouse. Run step 18 again.</span></li>
+</ol>
+<div class="partbar" data-part="2" role="separator"><span class="part-n">Part 2</span><span class="part-title">OLAP concepts</span></div>
+<p class="segment">Exercise 4: First roll-up query</p>
+<ol class="steps" start="20">
+<li data-n="20"><strong>Ask the first roll-up question: enrollments per term, each year's subtotal, and the total.</strong><pre tabindex="0"><code class="language-sql">SELECT dd.academic_year, dd.semester, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY ROLLUP (dd.academic_year, dd.semester)
+ORDER BY dd.academic_year, dd.semester;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Seven rows, including <code>2023/2024 | | 21</code>, <code>2024/2025 | | 52</code> and the total <code>| | 73</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>(4 rows)</code> means ROLLUP is missing, so you get the terms without subtotals. Write GROUP BY ROLLUP (dd.academic_year, dd.semester).</span></li>
+</ol>
+<section class="mark prove"><h2 id="prove-it"><span class="mark-chip">PROVE IT</span> Prove it</h2>
+<p>Run these three queries in psql after step 20. They check the warehouse against the day's load report. Copy their output into your evidence.</p>
+<pre tabindex="0"><code class="language-sql">SELECT 'dim_student' AS table_name, COUNT(*) AS row_count FROM dim_student
+UNION ALL SELECT 'dim_course', COUNT(*) FROM dim_course
+UNION ALL SELECT 'dim_date', COUNT(*) FROM dim_date
+UNION ALL SELECT 'fact_enrollment', COUNT(*) FROM fact_enrollment;
+
+SELECT COUNT(*) AS facts_without_a_dimension_row
+FROM fact_enrollment fe
+LEFT JOIN dim_student ds ON ds.student_key = fe.student_key
+LEFT JOIN dim_course dc ON dc.course_key = fe.course_key
+LEFT JOIN dim_date dd ON dd.date_key = fe.date_key
+WHERE ds.student_key IS NULL OR dc.course_key IS NULL OR dd.date_key IS NULL;
+
+SELECT dd.academic_year, dd.semester, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY ROLLUP (dd.academic_year, dd.semester)
+ORDER BY dd.academic_year, dd.semester;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>dim_student | 20</code>, <code>dim_course | 7</code>, <code>dim_date | 4</code> and <code>fact_enrollment | 73</code>; then <code>0</code>, because every fact row has its three dimension rows; then the total row <code>| | 73</code>.</span></p>
+</section><section class="mark break"><h2 id="break-it"><span class="mark-chip">BREAK IT</span> Break it</h2>
+<p>Load without moving the sequences, then insert a new course. The first line puts the course sequence back at the start, as backslash-copy leaves it.</p>
+<pre tabindex="0"><code class="language-sql">SELECT setval('dim_course_course_key_seq', 1, false);
+INSERT INTO dim_course (course_id, course_name, department, credits, level)
+VALUES (2008, 'Data Mining', 'Computing', 15, 'Level 4');
+</code></pre>
+<p>You see <code class="long">duplicate key value violates unique constraint "dim_course_pkey"</code> and <code class="long">Key (course_key)=(1) already exists</code>. The error names the key the sequence offered: 1, which a copied row already holds.</p>
+<p>The fix is step 15, as written: setval moves each sequence to its largest key. Run it again. The failed INSERT added nothing, so there is nothing else to undo.</p>
+</section><section class="mark restore"><h2 id="if-your-result-is-wrong"><span class="mark-chip">IF WRONG</span> If your result is wrong</h2>
+<p>First, find where it went wrong. A wrong count in the notebook: run the reset, <strong>Kernel</strong>, then <strong>Restart Kernel and Run All Cells</strong>. A wrong count or an error in steps 9 to 16: run the Day 2 rebuild, then go on from step 8.</p>
+<p>If a result is still wrong, the correct output of today is in <code>reference/</code>. <a href="reference/dw_complete.sql">dw_complete.sql</a> is the loaded warehouse, and <a href="reference/d4_load_report.html">d4_load_report.md</a> holds every count and result of the load. You may use them whenever you need to, and they cost you no marks. One bad result never blocks the rest of the module.</p>
+<p>To use the warehouse, do step 17: <code class="long">setup\restore_warehouse.bat</code> restores it from <code class="long">days\day-4\reference\dw_complete.sql</code>. To use the notebook's answer, copy the <a href="notebooks/d4_load_solution.ipynb">solution notebook</a> from <code>days\day-4\notebooks</code> into <code>work\day-4</code>, open it and run the reset. It writes the same four files, and every output in it shows what your notebook should print.</p>
+</section><h2 id="todays-deliverable">Today's deliverable</h2>
+<p>The plan names it: populated warehouse, before and after quality table, first roll-up query.</p>
+<p>That is three things, made by you alone. The populated warehouse is the one step 17 restores, with 20, 7, 4 and 73 rows, after your own load in steps 6 to 16. The quality table is Day 3's before-and-after counts with a third column, from step 19. The first roll-up query is step 20, with its seven rows.</p>
+<section class="mark evidence"><h2 id="evidence"><span class="mark-chip">EVIDENCE</span> Evidence</h2>
+<p>Keep these in folder <code>day-4</code> of your evidence repository. <a href="../../getting-started.html#your-evidence-repository">Getting started</a> shows how to make it.</p>
+<ul>
+<li>The psql output of steps 11 to 16, copied from the window into <code>day-4/load-output.txt</code>.</li>
+<li>Your quality table, saved as <code>day-4/quality-table.md</code>. Start from <code>day-3/before-after.md</code>, and add the third column from step 19, in a table like the first one below.</li>
+<li>The result of step 20, in <code>day-4/rollup.txt</code>.</li>
+<li>Your cube definition, saved as <code>day-4/cube-definition.md</code>, in a table like the second one below. It describes the cube your warehouse answers.</li>
+<li>The output of Prove it.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Before cleaning</th>
+<th>After cleaning</th>
+<th>In the warehouse</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Repeated enrollments</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Semester spellings</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Blank grades: allowed and missing</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Grades outside A to F</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Credits outside 15 or 20</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The first two columns are your Day 3 counts. The third column is step 19's output: blank grades are its two blank-grade rows, written as allowed and missing.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>What to write</th>
+<th>Where to find it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grain</td>
+<td>the grain sentence, word for word</td>
+<td>Day 2, and the notes' Before You Start</td>
+</tr>
+<tr>
+<td>Dimensions and levels</td>
+<td>each dimension and its levels, from coarse to fine, such as year, then term</td>
+<td>the notes, Idea 3</td>
+</tr>
+<tr>
+<td>Measure</td>
+<td>the measure in every cell of the cube</td>
+<td>the notes, Idea 3</td>
+</tr>
+<tr>
+<td>Additivity</td>
+<td>whether the measure adds up over every dimension, and one measure that does not</td>
+<td>step 20, and the notes, Idea 3</td>
+</tr>
+<tr>
+<td>Aggregation</td>
+<td>how the cells are added up, and the query that gives every level at once</td>
+<td>step 20</td>
+</tr>
+</tbody>
+</table></div>
+</section><h2 id="thara-connection">Thara connection</h2>
+<p>The Dean asked for enrollments by term, by year and in total. Today one ROLLUP query answers all three from the warehouse you loaded. The Registrar will check your quality table. Credits outside 15 or 20 fall to 0, because each course keeps one value. The grade Z is still there, flagged, because Day 3 never guessed at it.</p>
+
+<section class="resources" aria-labelledby="h-res"><h2 id="h-res">Everything for this lab</h2><ul><li><a href="slides/day-4-lab.pdf">Slides for this lab (PDF)</a></li><li><a href="plays/p4-words.html">Words ladder: the day&#x27;s twelve words</a> (practice)</li><li><a href="plays/p4-1-read-the-load.html">Read the load</a> (practice)</li><li><a href="plays/p4-2-name-the-shape.html">Name the shape</a> (practice)</li><li><a href="plays/p4-quiz.html">Day quiz: nine Thara situations</a> (practice)</li></ul></section><div class="progress-box"><button class="btn" type="button" data-progress="d4l">Mark this lab as done</button><span class="progress-note">A record for you, saved only on this device. It never locks or unlocks anything.</span></div><nav class="pager" aria-label="Page navigation"><span>Previous: <a href="../../days/day-4/notes.html">Day 4 theory</a></span><span><a href="index.html">Day 4</a></span><span></span></nav>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p class="author">&copy; Niranga Dharmaratna, School of Computing &amp; Engineering, National Institute of Business Management</p>
+<p>Content licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>; code licensed MIT; Open Sans under the SIL Open Font Licence.</p>
+<p>Dates and submissions are announced for your cohort. The Thara Institute of Computing is fictional.</p>
+<p>Anything you mark as done is saved only on this device. Nothing leaves it.</p>
+</div></footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

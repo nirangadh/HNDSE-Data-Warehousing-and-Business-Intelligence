@@ -151,3 +151,53 @@ A new column computed from columns the data already has.
 ### conformed dataset
 A dataset that follows one set of rules for every value and key, ready to load into the warehouse.
 *Thara example:* `enrollments_conformed.csv` has 73 rows and 24 columns, one row per enrollment.
+
+## Day 4
+
+### data reduction
+Making the warehouse smaller by leaving out what it does not need, while keeping every detail its grain promises.
+*Thara example:* The star leaves out five columns of the conformed file, yet `fact_enrollment` keeps all 73 enrollments.
+
+### attribute selection
+The form of data reduction that keeps only the columns the star has a place for.
+*Thara example:* `term_label` is not loaded, because `dim_date` already holds the semester and the academic year.
+
+### aggregate table
+A stored summary built on top of the fact table. It can always be rebuilt from the fact, and never replaces it.
+*Thara example:* A table of enrollments per department and year would hold Business 18 and Computing 55.
+
+### sequence
+The counter behind a SERIAL column, which hands out the next key. Backslash-copy writes its own keys and never moves it.
+*Thara example:* After the load, `setval` moves the course sequence to 7, so the next new course gets key 8.
+
+### slowly changing dimension
+A dimension whose values change over time. Type 1 overwrites the old value; Type 2 adds a new row with a new key, so history is kept.
+*Thara example:* Overwrite student 3001's campus with Kandy, and Colombo's enrollments fall from 24 to 20.
+
+### OLAP cube
+The set of query shapes a star can answer, with the dimensions as edges and the measure in the cells. MOLAP stores it precomputed, ROLAP computes it from tables, and HOLAP mixes the two.
+*Thara example:* Terms, courses and campuses are the edges, and enrollments fill the cells.
+
+### slice
+An OLAP operation that fixes one value of one dimension.
+*Thara example:* Fix Semester 1 of 2024/2025, and the departments show Business 6 and Computing 25.
+
+### dice
+An OLAP operation that fixes values on several dimensions at once, cutting a smaller cube from the whole.
+*Thara example:* Computing courses, 2024/2025, Colombo and Kandy only: 7, 5, 6 and 2 by campus and term.
+
+### drill down
+An OLAP operation that adds detail, by grouping on a finer level or one more dimension.
+*Thara example:* 2023/2024 splits into its two terms, 10 and 11.
+
+### roll up
+An OLAP operation that removes detail, by grouping on a coarser level. It adds an additive measure together.
+*Thara example:* The four terms add up to 21 and 52 by year, and 73 in total.
+
+### pivot
+An OLAP operation that turns the values of one column into columns of their own.
+*Thara example:* One column per academic year shows Database Systems with 7 and 11.
+
+### non-additive measure
+A measure that cannot be added across a dimension, so it is counted again at each level.
+*Thara example:* 2023/2024 had 7 students in Semester 1 and 8 in Semester 2, but 14 in the year.

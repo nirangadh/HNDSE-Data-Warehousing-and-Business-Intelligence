@@ -245,9 +245,7 @@ First, run the reset: **Kernel**, then **Restart Kernel and Run All Cells**. Man
 
 If a count is still wrong, the correct output of today is in `reference/`: [enrollments_conformed.csv](reference/enrollments_conformed.csv). You may use it whenever you need to, and it costs you no marks. It means one bad result never blocks the rest of the module.
 
-To use it, copy `days\day-3
-eference\enrollments_conformed.csv` into `work\day-3`, and let it replace your own. Or copy the [solution notebook](notebooks/d3_etl_solution.ipynb) from `days\day-3
-otebooks` into `work\day-3`, open it and run the reset. It writes the same file, and every output in it shows what your notebook should print.
+To use it, copy `days\day-3\reference\enrollments_conformed.csv` into `work\day-3`, and let it replace your own. Or copy the [solution notebook](notebooks/d3_etl_solution.ipynb) from `days\day-3\notebooks` into `work\day-3`, open it and run the reset. It writes the same file, and every output in it shows what your notebook should print.
 
 ## Today's deliverable
 
