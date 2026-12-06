@@ -86,3 +86,14 @@ Every name a lab uses is in this table.
 | Lecturers | Dr. S. Fonseka, Mr. R. Abeywardena, Ms. T. Herath, Dr. N. Wijesuriya |
 | Student ids | 3001 to 3024; 3001 is the student whose duplicate in the registry causes the Day 3 fan-out |
 | Email domain | `thara.example` |
+
+## 9. Key performance indicators
+
+A metric is any number the warehouse can count. It becomes a key performance indicator, a KPI, only when it has a target and an owner who acts on it. These are the institute's KPIs. Each one is a count, so no grade is ever added or averaged.
+
+| KPI | Metric | Target | Owner | Who set the target |
+|---|---|---|---|---|
+| Missing grades | grades not entered for terms that have ended | 0 | Registrar | the Dean of Academic Affairs, because every grade is due once its term ends |
+| Enrollments per year | enrollments in each academic year | no fewer than the year before | Dean of Academic Affairs | the Dean of Academic Affairs |
+
+The Head of Computing has no KPI yet. That role's dashboard shows enrollments and results by course and term as metrics, with no target. Grades not yet entered for the term running now are allowed, so the Missing grades KPI does not count them.

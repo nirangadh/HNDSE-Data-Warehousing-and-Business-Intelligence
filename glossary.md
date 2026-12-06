@@ -201,3 +201,53 @@ An OLAP operation that turns the values of one column into columns of their own.
 ### non-additive measure
 A measure that cannot be added across a dimension, so it is counted again at each level.
 *Thara example:* 2023/2024 had 7 students in Semester 1 and 8 in Semester 2, but 14 in the year.
+
+## Day 5
+
+### GROUPING SETS
+A GROUP BY that lists the levels you want in one query. Each level is a list of columns in brackets, and the empty list () is the grand total.
+*Thara example:* GROUPING SETS ((dc.department), (ds.campus), ()) returns Business 18, Computing 55, the four campuses and the total 73.
+
+### ROLLUP
+A GROUP BY that returns the levels of a hierarchy: every column you name, then one column fewer at a time, down to the grand total.
+*Thara example:* ROLLUP (dc.department, dc.course_name) returns each course, then Business 18 and Computing 55, then 73.
+
+### CUBE operator
+A GROUP BY that returns every combination of the columns you name, with every subtotal.
+*Thara example:* CUBE (dc.department, ds.campus) returns 15 rows, from Business at Colombo, 8, to the total, 73.
+
+### GROUPING function
+GROUPING(column) returns 1 on a row where that column is totalled, and 0 on a row of real data. It tells a subtotal from a value nobody entered.
+*Thara example:* In a roll-up of grades, GROUPING is 1 on the total, 73, and 0 on the 18 grades not entered yet.
+
+### subtotal
+A row that adds up a group of detail rows. Its cell for the column it adds up is empty: blank in psql, and [NULL] in DBeaver.
+*Thara example:* Business 18 is the subtotal of Financial Accounting, 8, and Marketing Principles, 10.
+
+### metric
+Any number you can measure from the warehouse. On its own it says nothing about whether the news is good or bad.
+*Thara example:* Enrollments per academic year: 21, then 52.
+
+### KPI
+A key performance indicator: a metric with a target and an owner who acts on it.
+*Thara example:* Grades missing for terms that have ended, 4 now, with a target of 0, owned by the Registrar.
+
+### target
+The value a KPI should reach. It turns a number into good or bad news, and it is set by someone in the institute.
+*Thara example:* The Dean set the Registrar's target for missing grades at 0.
+
+### business intelligence
+The tools and steps that turn warehouse data into the numbers people decide with, each for the role that owns them.
+*Thara example:* The Dean, the Registrar and the Head of Computing each get their own dashboard from one warehouse.
+
+### BI architecture
+The chain from the source systems, through ETL, into the warehouse, then to a BI tool and its dashboards.
+*Thara example:* The registration system and the registry feed ETL, ETL loads the warehouse, and Metabase reads it on Day 6.
+
+### self-service BI
+People asking their own questions of one governed warehouse in a BI tool, without waiting for someone to write SQL.
+*Thara example:* The Head of Computing builds his own enrollment chart in Metabase.
+
+### governance
+Who owns what in BI: the warehouse team owns the definitions, and the users own their questions.
+*Thara example:* One fact row is one enrollment, whoever asks the question.
