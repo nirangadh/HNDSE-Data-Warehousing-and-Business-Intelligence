@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grouping sets explorer</title>
+<meta name="description" content="See which rows GROUP BY, ROLLUP, GROUPING SETS and CUBE add to a result on the Thara Institute's restored warehouse, each marked by GROUPING(), with empty cells shown as psql or DBeaver shows them.">
+<link rel="stylesheet" href="../../../assets/fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--navy);font-family:var(--font-body);font-size:1.0625rem;line-height:1.55}
+header{background:var(--navy);color:var(--white);padding:1rem 1.1rem 1.1rem}
+header .eyebrow{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--grey);text-transform:uppercase}
+header h1{margin:.2rem 0 0;font-size:1.5rem;line-height:1.25}
+.bars{display:flex;gap:.3rem;margin-top:.6rem}.bars span{display:block;height:.35rem;border-radius:2px}
+.bars span:first-child{width:3rem;background:var(--turquoise-tint)}.bars span:last-child{width:1.5rem;background:var(--turquoise)}
+main{max-width:64rem;margin:0 auto;padding:1.1rem}
+p{margin:.4rem 0 .8rem}
+code{font-family:var(--font-code);overflow-wrap:anywhere}
+.panel{background:var(--white);border:1px solid var(--hairline);border-radius:14px;padding:1rem;min-width:0}
+.panel h2{margin:0 0 .5rem;font-size:1.25rem}
+.label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--ink-muted);margin:.6rem 0 .3rem}
+pre{margin:0;background:var(--navy-deep);color:var(--turquoise-wash);border-radius:10px;padding:.7rem .8rem;font-family:var(--font-code);font-size:.95rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.notice{margin:.8rem 0 0;background:var(--white);border:1px solid var(--hairline);border-left:6px solid var(--turquoise-deep);border-radius:10px;padding:.7rem .9rem}
+.notice strong{display:block}
+footer{max-width:64rem;margin:0 auto;padding:0 1.1rem 1.5rem;font-size:.9rem;color:var(--ink-muted)}
+fieldset{border:0;margin:0 0 .8rem;padding:0}
+legend{font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--ink-muted);margin:0 0 .3rem;padding:0}
+.choices{display:grid;gap:.4rem;grid-template-columns:repeat(2,1fr)}
+@media (min-width:44rem){.choices.four{grid-template-columns:repeat(4,1fr)}.choices.three{grid-template-columns:repeat(3,1fr)}}
+.choices button{width:100%;min-height:44px;font:inherit;font-size:.95rem;font-weight:700;color:var(--navy);background:var(--white);border:2px solid var(--silver);border-radius:10px;padding:.4rem .5rem;cursor:pointer;text-align:left}
+.choices button[aria-pressed="true"]{border-color:var(--turquoise-deep);background:var(--turquoise-wash)}
+.choices button:focus-visible{outline:3px solid var(--turquoise-deep);outline-offset:2px}
+.view{display:grid;gap:1rem}
+@media (min-width:52rem){.view{grid-template-columns:2fr 3fr}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.3rem 0 .8rem}
+th,td{text-align:left;padding:.35rem .5rem;border-bottom:1px solid var(--hairline);vertical-align:top}
+th{font-family:var(--font-code);font-weight:700;background:var(--turquoise-wash)}
+th{white-space:nowrap}
+@media (max-width:44rem){table{font-size:.85rem}th,td{padding:.3rem .3rem}th{font-size:.8rem}}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.null{color:var(--ink-muted);font-style:italic}
+tr.added td{font-weight:700;background:var(--paper)}
+td.kind{font-family:var(--font-body)}
+@media print{fieldset{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <span class="eyebrow">Day 5 visual</span>
+  <h1>Grouping sets explorer</h1>
+  <div class="bars" aria-hidden="true"><span></span><span></span></div>
+</header>
+<main>
+  <p>One query can return several levels of a total. Choose an operator and the columns, and see which rows it adds to the result. Each grouped column has a GROUPING() column beside it, named <code>all_</code> something: 1 where that column is totalled, 0 where it is not.</p>
+  <fieldset><legend>Operator</legend><div class="choices four" id="ops"></div></fieldset>
+  <fieldset><legend>Columns</legend><div class="choices three" id="pairs"></div></fieldset>
+  <fieldset><legend>Show an empty cell as</legend><div class="choices" id="tools"></div></fieldset>
+  <div class="view" aria-live="polite">
+    <section class="panel" aria-labelledby="h-view">
+      <h2 id="h-view"></h2>
+      <span class="label">The query</span>
+      <pre id="sql"></pre>
+      <p class="notice" id="notice"></p>
+    </section>
+    <section class="panel" aria-labelledby="h-cells">
+      <h2 id="h-cells">The rows it returns</h2>
+      <p id="count"></p>
+      <div class="scroll" id="cells"></div>
+    </section>
+  </div>
+  <p>The first column says what each row is: detail, a subtotal, or the total, read from the GROUPING() columns. An empty cell looks the same whether its row is a subtotal or its value was never entered. psql leaves it blank, and DBeaver writes [NULL].</p>
+  <p>Every result on this page was produced by running its query on the restored warehouse, <code>dw_complete.sql</code>, the one step 1 of the lab restores.</p>
+</main>
+<footer>The Thara Institute of Computing is fictional. Code on this page is shared under the MIT licence.</footer>
+<script type="application/json" id="data">
+[
+ {
+  "id": "A1",
+  "pair": "dc",
+  "op": "group-by",
+  "sql": "SELECT dc.department, ds.campus,\n       GROUPING(dc.department) AS all_departments,\n       GROUPING(ds.campus) AS all_campuses,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_student ds ON fe.student_key = ds.student_key\nJOIN dim_course dc ON fe.course_key = dc.course_key\nGROUP BY dc.department, ds.campus\nORDER BY dc.department, ds.campus;",
+  "columns": [
+   "department",
+   "campus",
+   "all_departments",
+   "all_campuses",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "Business",
+    "Colombo",
+    "0",
+    "0",
+    "8"
+   ],
+   [
+    "Business",
+    "Kandy",
+    "0",
+    "0",
+    "5"
+   ],
+   [
+    "Business",
+    "Online",
+    "0",
+    "0",
+    "3"
+   ],
+   [
+    "Business",
+    "Unknown",
+    "0",
+    "0",
+    "2"
+   ],
+   [
+    "Computing",
+    "Colombo",
+    "0",
+    "0",
+    "16"
+   ],
+   [
+    "Computing",
+    "Kandy",
+    "0",
+    "0",
+    "13"
+   ],
+   [
+    "Computing",
+    "Online",
+    "0",
+    "0",
+    "17"
+   ],
+   [
+    "Computing",
+    "Unknown",
+    "0",
+    "0",
+    "9"
+   ]
+  ],
+  "count": "(8 rows)",
+  "note": "Eight rows, one for each department at each campus. GROUP BY returns only the level you name, so there are no subtotals."
+ },
+ {
+  "id": "A2",
+  "pair": "dc",
+  "op": "rollup",
+  "sql": "SELECT dc.department, ds.campus,\n       GROUPING(dc.department) AS all_departments,\n       GROUPING(ds.campus) AS all_campuses,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_student ds ON fe.student_key = ds.student_key\nJOIN dim_course dc ON fe.course_key = dc.course_key\nGROUP BY ROLLUP (dc.department, ds.campus)\nORDER BY dc.department, ds.campus;",
+  "columns": [
+   "department",
+   "campus",
+   "all_departments",
+   "all_campuses",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "Business",
+    "Colombo",
+    "0",
+    "0",
+    "8"
+   ],
+   [
+    "Business",
+    "Kandy",
+    "0",
+    "0",
+    "5"
+   ],
+   [
+    "Business",
+    "Online",
+    "0",
+    "0",
+    "3"
+   ],
+   [
+    "Business",
+    "Unknown",
+    "0",
+    "0",
+    "2"
+   ],
+   [
+    "Business",
+    "",
+    "0",
+    "1",
+    "18"
+   ],
+   [
+    "Computing",
+    "Colombo",
+    "0",
+    "0",
+    "16"
+   ],
+   [
+    "Computing",
+    "Kandy",
+    "0",
+    "0",
+    "13"
+   ],
+   [
+    "Computing",
+    "Online",
+    "0",
+    "0",
+    "17"
+   ],
+   [
+    "Computing",
+    "Unknown",
+    "0",
+    "0",
+    "9"
+   ],
+   [
+    "Computing",
+    "",
+    "0",
+    "1",
+    "55"
+   ],
+   [
+    "",
+    "",
+    "1",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(11 rows)",
+  "note": "ROLLUP adds a subtotal for each department, 18 and 55, and the total, 73. It removes the last column first, so no campus is totalled over the departments."
+ },
+ {
+  "id": "A3",
+  "pair": "dc",
+  "op": "grouping-sets",
+  "sql": "SELECT dc.department, ds.campus,\n       GROUPING(dc.department) AS all_departments,\n       GROUPING(ds.campus) AS all_campuses,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_student ds ON fe.student_key = ds.student_key\nJOIN dim_course dc ON fe.course_key = dc.course_key\nGROUP BY GROUPING SETS ((dc.department), (ds.campus), ())\nORDER BY dc.department, ds.campus;",
+  "columns": [
+   "department",
+   "campus",
+   "all_departments",
+   "all_campuses",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "Business",
+    "",
+    "0",
+    "1",
+    "18"
+   ],
+   [
+    "Computing",
+    "",
+    "0",
+    "1",
+    "55"
+   ],
+   [
+    "",
+    "Colombo",
+    "1",
+    "0",
+    "24"
+   ],
+   [
+    "",
+    "Kandy",
+    "1",
+    "0",
+    "18"
+   ],
+   [
+    "",
+    "Online",
+    "1",
+    "0",
+    "20"
+   ],
+   [
+    "",
+    "Unknown",
+    "1",
+    "0",
+    "11"
+   ],
+   [
+    "",
+    "",
+    "1",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(7 rows)",
+  "note": "Only the levels you list: each department, each campus, and the total. These are the Dean's three questions, answered in one pass."
+ },
+ {
+  "id": "A4",
+  "pair": "dc",
+  "op": "cube",
+  "sql": "SELECT dc.department, ds.campus,\n       GROUPING(dc.department) AS all_departments,\n       GROUPING(ds.campus) AS all_campuses,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_student ds ON fe.student_key = ds.student_key\nJOIN dim_course dc ON fe.course_key = dc.course_key\nGROUP BY CUBE (dc.department, ds.campus)\nORDER BY dc.department, ds.campus;",
+  "columns": [
+   "department",
+   "campus",
+   "all_departments",
+   "all_campuses",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "Business",
+    "Colombo",
+    "0",
+    "0",
+    "8"
+   ],
+   [
+    "Business",
+    "Kandy",
+    "0",
+    "0",
+    "5"
+   ],
+   [
+    "Business",
+    "Online",
+    "0",
+    "0",
+    "3"
+   ],
+   [
+    "Business",
+    "Unknown",
+    "0",
+    "0",
+    "2"
+   ],
+   [
+    "Business",
+    "",
+    "0",
+    "1",
+    "18"
+   ],
+   [
+    "Computing",
+    "Colombo",
+    "0",
+    "0",
+    "16"
+   ],
+   [
+    "Computing",
+    "Kandy",
+    "0",
+    "0",
+    "13"
+   ],
+   [
+    "Computing",
+    "Online",
+    "0",
+    "0",
+    "17"
+   ],
+   [
+    "Computing",
+    "Unknown",
+    "0",
+    "0",
+    "9"
+   ],
+   [
+    "Computing",
+    "",
+    "0",
+    "1",
+    "55"
+   ],
+   [
+    "",
+    "Colombo",
+    "1",
+    "0",
+    "24"
+   ],
+   [
+    "",
+    "Kandy",
+    "1",
+    "0",
+    "18"
+   ],
+   [
+    "",
+    "Online",
+    "1",
+    "0",
+    "20"
+   ],
+   [
+    "",
+    "Unknown",
+    "1",
+    "0",
+    "11"
+   ],
+   [
+    "",
+    "",
+    "1",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(15 rows)",
+  "note": "Every combination: each department at each campus, each department over all campuses, each campus over all departments, and the total. 15 rows."
+ },
+ {
+  "id": "A5",
+  "pair": "yt",
+  "op": "group-by",
+  "sql": "SELECT dd.academic_year, dd.semester,\n       GROUPING(dd.academic_year) AS all_years,\n       GROUPING(dd.semester) AS all_semesters,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY dd.academic_year, dd.semester\nORDER BY dd.academic_year, dd.semester;",
+  "columns": [
+   "academic_year",
+   "semester",
+   "all_years",
+   "all_semesters",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "2023/2024",
+    "Semester 1",
+    "0",
+    "0",
+    "10"
+   ],
+   [
+    "2023/2024",
+    "Semester 2",
+    "0",
+    "0",
+    "11"
+   ],
+   [
+    "2024/2025",
+    "Semester 1",
+    "0",
+    "0",
+    "31"
+   ],
+   [
+    "2024/2025",
+    "Semester 2",
+    "0",
+    "0",
+    "21"
+   ]
+  ],
+  "count": "(4 rows)",
+  "note": "One row for each of the four terms, and no subtotals."
+ },
+ {
+  "id": "A6",
+  "pair": "yt",
+  "op": "rollup",
+  "sql": "SELECT dd.academic_year, dd.semester,\n       GROUPING(dd.academic_year) AS all_years,\n       GROUPING(dd.semester) AS all_semesters,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY ROLLUP (dd.academic_year, dd.semester)\nORDER BY dd.academic_year, dd.semester;",
+  "columns": [
+   "academic_year",
+   "semester",
+   "all_years",
+   "all_semesters",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "2023/2024",
+    "Semester 1",
+    "0",
+    "0",
+    "10"
+   ],
+   [
+    "2023/2024",
+    "Semester 2",
+    "0",
+    "0",
+    "11"
+   ],
+   [
+    "2023/2024",
+    "",
+    "0",
+    "1",
+    "21"
+   ],
+   [
+    "2024/2025",
+    "Semester 1",
+    "0",
+    "0",
+    "31"
+   ],
+   [
+    "2024/2025",
+    "Semester 2",
+    "0",
+    "0",
+    "21"
+   ],
+   [
+    "2024/2025",
+    "",
+    "0",
+    "1",
+    "52"
+   ],
+   [
+    "",
+    "",
+    "1",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(7 rows)",
+  "note": "Each term, each year's subtotal, 21 and 52, and the total, 73. A term sits inside a year, so this hierarchy suits ROLLUP."
+ },
+ {
+  "id": "A7",
+  "pair": "yt",
+  "op": "grouping-sets",
+  "sql": "SELECT dd.academic_year, dd.semester,\n       GROUPING(dd.academic_year) AS all_years,\n       GROUPING(dd.semester) AS all_semesters,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY GROUPING SETS ((dd.academic_year), (dd.semester), ())\nORDER BY dd.academic_year, dd.semester;",
+  "columns": [
+   "academic_year",
+   "semester",
+   "all_years",
+   "all_semesters",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "2023/2024",
+    "",
+    "0",
+    "1",
+    "21"
+   ],
+   [
+    "2024/2025",
+    "",
+    "0",
+    "1",
+    "52"
+   ],
+   [
+    "",
+    "Semester 1",
+    "1",
+    "0",
+    "41"
+   ],
+   [
+    "",
+    "Semester 2",
+    "1",
+    "0",
+    "32"
+   ],
+   [
+    "",
+    "",
+    "1",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(5 rows)",
+  "note": "Each year, each semester, and the total. Semester 1 over both years is 41, a number nobody asked for: a semester belongs to one year."
+ },
+ {
+  "id": "A8",
+  "pair": "yt",
+  "op": "cube",
+  "sql": "SELECT dd.academic_year, dd.semester,\n       GROUPING(dd.academic_year) AS all_years,\n       GROUPING(dd.semester) AS all_semesters,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nJOIN dim_date dd ON fe.date_key = dd.date_key\nGROUP BY CUBE (dd.academic_year, dd.semester)\nORDER BY dd.academic_year, dd.semester;",
+  "columns": [
+   "academic_year",
+   "semester",
+   "all_years",
+   "all_semesters",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "2023/2024",
+    "Semester 1",
+    "0",
+    "0",
+    "10"
+   ],
+   [
+    "2023/2024",
+    "Semester 2",
+    "0",
+    "0",
+    "11"
+   ],
+   [
+    "2023/2024",
+    "",
+    "0",
+    "1",
+    "21"
+   ],
+   [
+    "2024/2025",
+    "Semester 1",
+    "0",
+    "0",
+    "31"
+   ],
+   [
+    "2024/2025",
+    "Semester 2",
+    "0",
+    "0",
+    "21"
+   ],
+   [
+    "2024/2025",
+    "",
+    "0",
+    "1",
+    "52"
+   ],
+   [
+    "",
+    "Semester 1",
+    "1",
+    "0",
+    "41"
+   ],
+   [
+    "",
+    "Semester 2",
+    "1",
+    "0",
+    "32"
+   ],
+   [
+    "",
+    "",
+    "1",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(9 rows)",
+  "note": "CUBE adds Semester 1 and Semester 2 over both years, 41 and 32, beside the year subtotals. On a hierarchy, ROLLUP is the better fit."
+ },
+ {
+  "id": "A9",
+  "pair": "g",
+  "op": "group-by",
+  "sql": "SELECT fe.grade,\n       GROUPING(fe.grade) AS all_grades,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nGROUP BY fe.grade\nORDER BY fe.grade;",
+  "columns": [
+   "grade",
+   "all_grades",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "A",
+    "0",
+    "9"
+   ],
+   [
+    "B",
+    "0",
+    "12"
+   ],
+   [
+    "C",
+    "0",
+    "8"
+   ],
+   [
+    "D",
+    "0",
+    "10"
+   ],
+   [
+    "F",
+    "0",
+    "15"
+   ],
+   [
+    "Z",
+    "0",
+    "1"
+   ],
+   [
+    "",
+    "0",
+    "18"
+   ]
+  ],
+  "count": "(7 rows)",
+  "note": "One row for each grade. The row with an empty grade is real data: 18 grades not entered yet. all_grades is 0 on every row."
+ },
+ {
+  "id": "A10",
+  "pair": "g",
+  "op": "rollup",
+  "sql": "SELECT fe.grade,\n       GROUPING(fe.grade) AS all_grades,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nGROUP BY ROLLUP (fe.grade)\nORDER BY fe.grade;",
+  "columns": [
+   "grade",
+   "all_grades",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "A",
+    "0",
+    "9"
+   ],
+   [
+    "B",
+    "0",
+    "12"
+   ],
+   [
+    "C",
+    "0",
+    "8"
+   ],
+   [
+    "D",
+    "0",
+    "10"
+   ],
+   [
+    "F",
+    "0",
+    "15"
+   ],
+   [
+    "Z",
+    "0",
+    "1"
+   ],
+   [
+    "",
+    "0",
+    "18"
+   ],
+   [
+    "",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(8 rows)",
+  "note": "ROLLUP adds the total, 73. Now two rows have an empty grade, and only all_grades tells them apart: 0 on the 18, 1 on the 73."
+ },
+ {
+  "id": "A11",
+  "pair": "g",
+  "op": "grouping-sets",
+  "sql": "SELECT fe.grade,\n       GROUPING(fe.grade) AS all_grades,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nGROUP BY GROUPING SETS ((fe.grade), ())\nORDER BY fe.grade;",
+  "columns": [
+   "grade",
+   "all_grades",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "A",
+    "0",
+    "9"
+   ],
+   [
+    "B",
+    "0",
+    "12"
+   ],
+   [
+    "C",
+    "0",
+    "8"
+   ],
+   [
+    "D",
+    "0",
+    "10"
+   ],
+   [
+    "F",
+    "0",
+    "15"
+   ],
+   [
+    "Z",
+    "0",
+    "1"
+   ],
+   [
+    "",
+    "0",
+    "18"
+   ],
+   [
+    "",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(8 rows)",
+  "note": "GROUPING SETS ((fe.grade), ()) gives the same rows as ROLLUP on one column: each grade, then the total."
+ },
+ {
+  "id": "A12",
+  "pair": "g",
+  "op": "cube",
+  "sql": "SELECT fe.grade,\n       GROUPING(fe.grade) AS all_grades,\n       SUM(fe.enrollment_count) AS enrollments\nFROM fact_enrollment fe\nGROUP BY CUBE (fe.grade)\nORDER BY fe.grade;",
+  "columns": [
+   "grade",
+   "all_grades",
+   "enrollments"
+  ],
+  "rows": [
+   [
+    "A",
+    "0",
+    "9"
+   ],
+   [
+    "B",
+    "0",
+    "12"
+   ],
+   [
+    "C",
+    "0",
+    "8"
+   ],
+   [
+    "D",
+    "0",
+    "10"
+   ],
+   [
+    "F",
+    "0",
+    "15"
+   ],
+   [
+    "Z",
+    "0",
+    "1"
+   ],
+   [
+    "",
+    "0",
+    "18"
+   ],
+   [
+    "",
+    "1",
+    "73"
+   ]
+  ],
+  "count": "(8 rows)",
+  "note": "On one column, CUBE gives the same rows as ROLLUP too: each grade, then the total."
+ }
+]
+</script>
+<script>
+(function () {
+  var V = JSON.parse(document.getElementById("data").textContent);
+  var PAIRS = {"dc": "Department and campus", "yt": "Academic year and semester", "g": "Grade"}, OPS = {"group-by": "GROUP BY", "rollup": "ROLLUP", "grouping-sets": "GROUPING SETS", "cube": "CUBE"};
+  var pair = "dc", op = "grouping-sets", tool = "psql";
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function group(id, items, get, set) {
+    var box = $(id);
+    Object.keys(items).forEach(function (k) {
+      var b = el("button", "", items[k]); b.type = "button"; b.dataset.k = k;
+      b.addEventListener("click", function () { set(k); show(); });
+      box.appendChild(b);
+    });
+    return function () { Array.prototype.forEach.call(box.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.dataset.k === get() ? "true" : "false"); }); };
+  }
+  var marks = [
+    group("ops", OPS, function () { return op; }, function (k) { op = k; }),
+    group("pairs", PAIRS, function () { return pair; }, function (k) { pair = k; }),
+    group("tools", {psql: "psql: a blank cell", dbeaver: "DBeaver: [NULL]"}, function () { return tool; }, function (k) { tool = k; })
+  ];
+  function kind(v, r) {
+    var g = [];
+    v.columns.forEach(function (c, i) { if (/^all_/.test(c)) g.push(r[i]); });
+    if (g.every(function (x) { return x === "0"; })) return "detail";
+    if (g.every(function (x) { return x === "1"; })) return "total";
+    return "subtotal";
+  }
+  function show() {
+    marks.forEach(function (m) { m(); });
+    var v = V.filter(function (x) { return x.pair === pair && x.op === op; })[0];
+    $("h-view").textContent = OPS[op] + " on " + PAIRS[pair].toLowerCase();
+    $("sql").textContent = v.sql;
+    var n = $("notice"); n.textContent = ""; n.appendChild(el("strong", "", "Read the rows")); n.appendChild(document.createTextNode(v.note));
+    var t = el("table"), head = el("thead"), tr = el("tr");
+    ["row"].concat(v.columns).forEach(function (h) { tr.appendChild(el("th", "", h)); });
+    head.appendChild(tr); t.appendChild(head);
+    var body = el("tbody"), added = 0;
+    v.rows.forEach(function (r) {
+      var k = kind(v, r); if (k !== "detail") added++;
+      var row = el("tr", k === "detail" ? "" : "added");
+      row.appendChild(el("td", "kind", k));
+      r.forEach(function (x) {
+        var empty = x === "";
+        row.appendChild(el("td", empty ? "null" : (/^-?\d+$/.test(x) ? "n" : ""), empty ? (tool === "psql" ? "" : "[NULL]") : x));
+      });
+      body.appendChild(row);
+    });
+    t.appendChild(body);
+    var box = $("cells"); box.textContent = ""; box.appendChild(t);
+    $("count").textContent = v.rows.length + " rows: " + (v.rows.length - added) + " detail, and " + added + " added by " + OPS[op] + ".";
+  }
+  show();
+})();
+</script>
+</body>
+</html>

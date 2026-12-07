@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="hndse-dwbi-site">
+<title>Lab 5: OLAP operations | Data Warehousing and Business Intelligence</title>
+<meta name="author" content="Niranga Dharmaratna">
+<meta name="description" content="Day 5 lab sheet: OLAP operations. You restore the warehouse, then write each OLAP operation as a query: slice, dice, drill down, roll up and...">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-5/lab.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Data Warehousing and Business Intelligence">
+<meta property="og:title" content="Lab 5: OLAP operations">
+<meta property="og:description" content="Day 5 lab sheet: OLAP operations. You restore the warehouse, then write each OLAP operation as a query: slice, dice, drill down, roll up and...">
+<meta property="og:url" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-5/lab.html">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Dean, the Registrar and the Head of Computing of the Thara Institute of Computing at a whiteboard, with two students.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","author":{"@type":"Person","affiliation":{"@type":"Organization","name":"School of Computing & Engineering, National Institute of Business Management"},"name":"Niranga Dharmaratna"},"description":"Day 5 lab sheet: OLAP operations. You restore the warehouse, then write each OLAP operation as a query: slice, dice, drill down, roll up and...","inLanguage":"en-GB","isAccessibleForFree":true,"isPartOf":{"@id":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/#course","@type":"Course","name":"Data Warehousing and Business Intelligence","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/"},"learningResourceType":"Lab sheet","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","name":"Lab 5: OLAP operations","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-5/lab.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/","name":"Data Warehousing and Business Intelligence","position":1},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-5/","name":"Day 5","position":2},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-5/lab.html","name":"Lab 5: OLAP operations","position":3}]}</script>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="wrap"><div><p class="eyebrow"><a href="../../index.html">Data Warehousing and Business Intelligence | Level 4</a></p><h1>OLAP operations</h1><p class="sub">Day 5, lab sheet</p><div class="bars" aria-hidden="true"><i></i><i></i></div></div></div></header>
+<main id="main">
+<div class="wrap prose">
+<div class="meta"><span class="badge" title="Learning outcome 4">LO4</span><span class="badge" title="Learning outcome 5">LO5</span><span class="chip">You build: component 6</span><span class="chip">You build: component 7</span></div>
+<p>You restore the warehouse, then write each OLAP operation as a query: slice, dice, drill down, roll up and pivot. Then you return several levels in one pass, read every empty cell, and sketch the dashboard Day 6 builds.</p>
+<div class="table-wrap"><table class="meta-table">
+
+<tbody>
+<tr>
+<td>Learning outcomes</td>
+<td>LO4, LO5</td>
+</tr>
+<tr>
+<td>You build</td>
+<td>component 6, OLAP query shapes, and component 7, Dashboard</td>
+</tr>
+<tr>
+<td>Input</td>
+<td><code>dw_complete.sql</code>, restored from <code>days\day-4\reference</code> by the launcher</td>
+</tr>
+<tr>
+<td>Today's deliverable</td>
+<td>five OLAP queries, one per operation, and a dashboard sketch</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<p>Today's queries only read the warehouse. You make no files in <code>days</code>, and only your evidence in <code>work</code>.</p>
+<ol>
+<li><strong>Check your setup.</strong> Double-click <code>setup\0_check_setup.bat</code>. <span class="expect"><b class="expect-label">You should see</b> every line says PASS, including the lines for <code class="long">days\day-4\reference\dw_complete.sql</code> and <code class="long">days\day-5\reference\d5_olap_queries.sql</code>. If a line says FAIL, do what it says, then run the check again.</span></li>
+<li><strong>Start PostgreSQL.</strong> Double-click <code class="long">setup\1_start_postgres.bat</code>. <span class="expect"><b class="expect-label">You should see</b> a line that says <code class="long">PASS  PostgreSQL is running</code>, or <code class="long">PASS  PostgreSQL is already running</code>. Keep its window open.</span></li>
+</ol>
+<h2 id="objective">Objective</h2>
+<p>At the end of this lab, you have written each OLAP operation as one query, on the same 73 enrollments. You can read a roll-up's empty cells, and tell a subtotal from a grade nobody entered. And you have a paper sketch of the Dean's dashboard, ready for Day 6.</p>
+<div class="qc"><p class="qc-label">Quick check</p><p class="qc-q">You and a classmate run step 13. In your psql window, two grade cells are blank. On the classmate's screen in DBeaver, the same two cells say [NULL]. Who has the right result?</p><ol class="qc-opts"><li data-right="">Both of you: psql leaves a missing value blank, and DBeaver writes [NULL] in its place<span class="qc-key"> (answer)</span></li><li>Only you, because a total never shows [NULL]</li><li>Only the classmate, because a blank cell means the query failed</li></ol><p class="qc-why"><strong>Why:</strong> Both tools show the same result: two rows with no grade. Only the is_total column tells them apart: 1 on the total, 73, and 0 on the 18 grades not entered yet.</p></div>
+<h2 id="steps">Steps</h2>
+<p>Every step says what to run, what you should see, and what to do if you do not see it. If you do not see the expected result, stop and fix that step before you go on.</p>
+<p>Today runs in psql, in the window that <code>setup\open_psql.bat</code> opens. psql prints each result as text, in the <code>name | value</code> form these steps show. A cell with no value is blank. DBeaver shows the same results in a grid, and writes [NULL] in a cell with no value. <a href="../../getting-started.html#running-sql-in-dbeaver">Getting started</a> shows how each result looks in DBeaver.</p>
+<p>To run a query of more than one line, copy it from this sheet and paste it at the <code>thara=#</code> prompt with Ctrl+V. psql runs it when it reaches the semicolon.</p>
+<p class="segment">Exercise 1: Restore and check</p>
+<p>Step 1 runs a launcher from the <code>setup</code> folder. From step 2 on, type or paste each command at the <code>thara=#</code> prompt and press Enter.</p>
+<ol class="steps">
+<li data-n="1"><strong>Restore the warehouse: double-click setup\restore_warehouse.bat, so everyone starts from the same rows.</strong>
+<span class="expect"><b class="expect-label">You should see</b> The window shows some setval tables, then <code class="long">Rows: dim_student, dim_course, dim_date, fact_enrollment = 20 7 4 73</code> and <code class="long">PASS  The warehouse is restored: 20, 7, 4 and 73 rows.</code> Press any key to close it.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">FAIL  PostgreSQL is not running</code> means the server is stopped. Double-click setup\1_start_postgres.bat, then restore again. If you typed psql -d thara -f dw_complete.sql at the <code>thara=#</code> prompt, psql shows <code>thara-#</code> and waits. Type \r and press Enter, then \q, and use the launcher.</span></li>
+<li data-n="2"><strong>Double-click setup\open_psql.bat, type psql -d thara and press Enter. Then point psql at the warehouse.</strong>
+<code class="cmd">SET search_path TO warehouse;</code>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>SET</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>Connection refused</code> means PostgreSQL is not running. Double-click setup\1_start_postgres.bat, then type psql -d thara again. <code class="long">syntax error at or near "warehouse"</code> means the word TO is missing. Type the line exactly.</span></li>
+<li data-n="3"><strong>Check the restore: count the rows in each table.</strong><pre tabindex="0"><code class="language-sql">SELECT 'dim_student' AS table_name, COUNT(*) AS row_count FROM dim_student
+UNION ALL SELECT 'dim_course', COUNT(*) FROM dim_course
+UNION ALL SELECT 'dim_date', COUNT(*) FROM dim_date
+UNION ALL SELECT 'fact_enrollment', COUNT(*) FROM fact_enrollment;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>dim_student | 20</code>, <code>dim_course | 7</code>, <code>dim_date | 4</code> and <code>fact_enrollment | 73</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>dim_student | 6</code> and <code>fact_enrollment | 19</code> mean the warehouse still holds the Day 2 seed, so the restore did not run. Go back to step 1. <code class="long">relation "dim_student" does not exist</code> means psql is not pointed at the warehouse. Run step 2 again.</span></li>
+</ol>
+<p class="segment">Exercise 2: Slice and dice</p>
+<p>A slice fixes one value of one dimension. A dice fixes values on several dimensions at once.</p>
+<ol class="steps" start="4">
+<li data-n="4"><strong>Slice: fix one term, Semester 1 of 2024/2025, and compare departments.</strong><pre tabindex="0"><code class="language-sql">SELECT dc.department, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_student ds ON fe.student_key = ds.student_key
+JOIN dim_course dc ON fe.course_key = dc.course_key
+JOIN dim_date dd ON fe.date_key = dd.date_key
+WHERE dd.academic_year = '2024/2025' AND dd.semester = 'Semester 1'
+GROUP BY dc.department
+ORDER BY dc.department;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>Business | 6</code> and <code>Computing | 25</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>Computing | 41</code> means the semester condition is missing, so you sliced a year, not a term. Fix both academic_year and semester.</span></li>
+<li data-n="5"><strong>Dice: Computing courses in 2024/2025 at the Colombo and Kandy campuses, by campus and semester.</strong><pre tabindex="0"><code class="language-sql">SELECT ds.campus, dd.semester, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_student ds ON fe.student_key = ds.student_key
+JOIN dim_course dc ON fe.course_key = dc.course_key
+JOIN dim_date dd ON fe.date_key = dd.date_key
+WHERE dc.department = 'Computing'
+  AND dd.academic_year = '2024/2025'
+  AND ds.campus IN ('Colombo', 'Kandy')
+GROUP BY ds.campus, dd.semester
+ORDER BY ds.campus, dd.semester;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Four rows, from <code>Colombo | Semester 1 | 7</code> to <code>Kandy | Semester 2 | 2</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>(2 rows)</code> means a campus name does not match the data. Campus values start with a capital letter: Colombo, Kandy.</span></li>
+</ol>
+<p class="segment">Exercise 3: Drill down and roll up</p>
+<p>Drill down adds detail, one level at a time. Roll up removes it again, and ROLLUP gives every level in one query.</p>
+<ol class="steps" start="6">
+<li data-n="6"><strong>Drill down, level 1: enrollments per academic year.</strong><pre tabindex="0"><code class="language-sql">SELECT dd.academic_year, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dd.academic_year
+ORDER BY dd.academic_year;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> <code>2023/2024 | 21</code> and <code>2024/2025 | 52</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">missing FROM-clause entry for table "dd"</code> means the JOIN to dim_date is missing. Join it before you group by its columns.</span></li>
+<li data-n="7"><strong>Drill down, level 2: split each year into its semesters.</strong><pre tabindex="0"><code class="language-sql">SELECT dd.academic_year, dd.semester, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dd.academic_year, dd.semester
+ORDER BY dd.academic_year, dd.semester;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Four rows, including <code class="long">2024/2025 | Semester 1 | 31</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">must appear in the GROUP BY clause</code> means semester is selected but not grouped. Add dd.semester to GROUP BY.</span></li>
+<li data-n="8"><strong>Drill down, level 3: split one term into its courses.</strong><pre tabindex="0"><code class="language-sql">SELECT dc.course_name, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_course dc ON fe.course_key = dc.course_key
+JOIN dim_date dd ON fe.date_key = dd.date_key
+WHERE dd.academic_year = '2024/2025' AND dd.semester = 'Semester 1'
+GROUP BY dc.course_name
+ORDER BY enrollments DESC, dc.course_name;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Six rows, from <code>Database Systems | 9</code> to <code>Marketing Principles | 3</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>Database Systems | 11</code> means the semester condition is missing, so you see the whole year. Fix the term with both conditions.</span></li>
+<li data-n="9"><strong>Roll up: courses into departments into the total, in one query.</strong><pre tabindex="0"><code class="language-sql">SELECT dc.department, dc.course_name, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_course dc ON fe.course_key = dc.course_key
+GROUP BY ROLLUP (dc.department, dc.course_name)
+ORDER BY dc.department, dc.course_name;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Ten rows, including the subtotals <code>Business | | 18</code> and <code>Computing | | 55</code> and the total <code>| | 73</code>. psql leaves the rolled-up cells empty, and DBeaver shows [NULL] in them.</span><span class="fails"><b class="expect-label">If it fails</b> <code>(15 rows)</code> means the ROLLUP columns are in the wrong order. Write the coarser level first: ROLLUP (dc.department, dc.course_name). <code class="long">must appear in the GROUP BY clause</code> means ROLLUP leaves out a column the SELECT shows. Name both columns in ROLLUP.</span></li>
+</ol>
+<p class="segment">Exercise 4: Pivot</p>
+<p>A pivot turns the values of one column into columns of their own.</p>
+<ol class="steps" start="10">
+<li data-n="10"><strong>Pivot: one row per course, one column per academic year.</strong><pre tabindex="0"><code class="language-sql">SELECT dc.course_name,
+       SUM(fe.enrollment_count) FILTER (WHERE dd.academic_year = '2023/2024') AS "2023/2024",
+       SUM(fe.enrollment_count) FILTER (WHERE dd.academic_year = '2024/2025') AS "2024/2025"
+FROM fact_enrollment fe
+JOIN dim_course dc ON fe.course_key = dc.course_key
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dc.course_name
+ORDER BY dc.course_name;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Seven rows, including <code class="long">Database Systems | 7 | 11</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>Database Systems | | 11</code> means a FILTER value does not match the data, so the cell is empty. The academic year is written 2023/2024, with a slash. <code class="long">syntax error at or near "dd"</code> means FILTER is missing the word WHERE. Write FILTER (WHERE ...).</span></li>
+</ol>
+<p class="segment">Exercise 5: Many levels in one pass</p>
+<p>These three steps return several levels in one pass. Read every empty cell: is it a subtotal, or a value nobody entered?</p>
+<ol class="steps" start="11">
+<li data-n="11"><strong>GROUPING SETS: department totals, campus totals and the grand total in one pass.</strong><pre tabindex="0"><code class="language-sql">SELECT dc.department, ds.campus, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_student ds ON fe.student_key = ds.student_key
+JOIN dim_course dc ON fe.course_key = dc.course_key
+GROUP BY GROUPING SETS ((dc.department), (ds.campus), ())
+ORDER BY dc.department, ds.campus;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Seven rows, including <code>Business | | 18</code>, <code>| Unknown | 11</code> and the total <code>| | 73</code>. psql leaves a cell empty where its column is totalled, and DBeaver shows [NULL] there.</span><span class="fails"><b class="expect-label">If it fails</b> <code>(6 rows)</code> means the empty set () is missing, so there is no grand total. Add () to GROUPING SETS. If the total <code>| | 73</code> is the first row, the ORDER BY line is missing. Without ORDER BY, rows come in any order.</span></li>
+<li data-n="12"><strong>CUBE with GROUPING(): every combination of department and campus, each subtotal marked.</strong><pre tabindex="0"><code class="language-sql">SELECT dc.department, ds.campus,
+       GROUPING(dc.department) AS all_departments,
+       GROUPING(ds.campus) AS all_campuses,
+       SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_student ds ON fe.student_key = ds.student_key
+JOIN dim_course dc ON fe.course_key = dc.course_key
+GROUP BY CUBE (dc.department, ds.campus)
+ORDER BY dc.department, ds.campus;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> 15 rows, ending with the total <code>| | 1 | 1 | 73</code>. In DBeaver, the empty department and campus cells show [NULL].</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">arguments to GROUPING must be grouping expressions</code> means GROUPING() names a column that is not in the CUBE. Use only dc.department and ds.campus.</span></li>
+<li data-n="13"><strong>Tell a subtotal from a grade not entered yet, with GROUPING().</strong><pre tabindex="0"><code class="language-sql">SELECT fe.grade, GROUPING(fe.grade) AS is_total, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+GROUP BY ROLLUP (fe.grade)
+ORDER BY fe.grade;
+</code></pre>
+<span class="expect"><b class="expect-label">You should see</b> Two rows with an empty grade. <code>| 0 | 18</code> is the 18 grades not entered yet: 14 in the term still running and 4 in terms that have ended. <code>| 1 | 73</code> is the total. DBeaver shows [NULL] in both grade cells.</span><span class="fails"><b class="expect-label">If it fails</b> <code>(7 rows)</code> means ROLLUP is missing, so there is no total row to mark. Write GROUP BY ROLLUP (fe.grade).</span></li>
+</ol>
+<p class="segment">Exercise 6: Sketch a dashboard</p>
+<p>Work on your own, on paper. The group sketch from the theory session was practice; this one is yours. Sketch the Dean's dashboard, the one Day 6 builds in Metabase. The Dean decides where to open another intake, and which courses grow. The dashboard answers five questions, with two filters for the whole page: academic year and department.</p>
+<ul>
+<li>How do enrollments change from term to term?</li>
+<li>How many enrollments has each course?</li>
+<li>How many enrollments has each campus?</li>
+<li>Which five courses have the most enrollments?</li>
+<li>What are the total enrollments, and how many grades are missing for terms that have ended?</li>
+</ul>
+<p>For each question, draw one visual. Beside it, write the question, the measure, the grouping, the kind of chart, and the step whose query gives its numbers. For the KPI card, write its target too.</p>
+<figure class="art"><svg aria-labelledby="skt-t skt-d" class="art-narrow" role="img" style="--art-vbw:320px" viewbox="0 0 320 658.7"><title id="skt-t">A dashboard sketch, on one page</title><desc id="skt-d">At the top, the title The Dean's dashboard, the Dean's decision and two filters, academic year and department. Below them, five boxes, one per visual. The first is filled in as an example: a line chart of enrollments by term, from step 7. The others show what to write in each: question, measure, grouping, chart and step. The fifth holds two KPI cards: total enrollments, and missing grades with the target 0.</desc><rect fill="#FFFFFF" height="658.7" width="320"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="160" y="22">A dashboard sketch, on one</text><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="160" y="44.1">page</text><rect fill="#F2E6D0" height="100.5" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="68.2"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="16" y="93.2">The Dean's dashboard</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="112.7">Decision: where to open another</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="132.2">intake, and which courses grow</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="151.7">Filters: academic year, department</text><rect fill="#FFFFFF" height="120.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="178.7"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="16" y="203.7">Visual 1: a line chart</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="223.2">Question: how do enrollments</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="242.7">change from term to term?</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="262.2">Measure: enrollments. Grouping:</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="281.7">term. Step 7</text><rect fill="#FFFFFF" height="81.0" rx="8" stroke="#2B1D12" stroke-dasharray="6 4" stroke-width="1.5" width="312" x="4" y="306.7"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="16" y="331.7">Visual 2</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="351.2">question, measure, grouping,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="370.7">chart, step</text><rect fill="#FFFFFF" height="81.0" rx="8" stroke="#2B1D12" stroke-dasharray="6 4" stroke-width="1.5" width="312" x="4" y="395.7"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="16" y="420.7">Visual 3</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="440.2">question, measure, grouping,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="459.7">chart, step</text><rect fill="#FFFFFF" height="81.0" rx="8" stroke="#2B1D12" stroke-dasharray="6 4" stroke-width="1.5" width="312" x="4" y="484.7"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="16" y="509.7">Visual 4</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="529.2">question, measure, grouping,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="548.7">chart, step</text><rect fill="#FFFFFF" height="81.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="573.7"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="16" y="598.7">Visual 5: KPI cards</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="618.2">Total enrollments</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="637.7">Missing grades, target 0</text></svg><svg aria-labelledby="sktw-t sktw-d" class="art-wide" role="img" style="--art-w:584px" viewbox="0 0 584 550.8"><title id="sktw-t">A dashboard sketch, on one page</title><desc id="sktw-d">At the top, the title The Dean's dashboard, the Dean's decision and two filters, academic year and department. Below them, five boxes, one per visual. The first is filled in as an example: a line chart of enrollments by term, from step 7. The others show what to write in each: question, measure, grouping, chart and step. The fifth holds two KPI cards: total enrollments, and missing grades with the target 0.</desc><rect fill="#FFFFFF" height="550.8" width="584"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="292" y="26">A dashboard sketch, on one page</text><rect fill="#F2E6D0" height="118.2" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="42"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="16" y="70">The Dean's dashboard</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="93.4">Decision: where to open another intake, and which</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="116.8">courses grow</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="140.2">Filters: academic year, department</text><rect fill="#FFFFFF" height="165.0" rx="8" stroke="#2B1D12" stroke-width="1.5" width="284" x="4" y="172.2"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="16" y="200.2">Visual 1: a line chart</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="223.6">Question: how do</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="247.0">enrollments change from</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="270.4">term to term?</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="293.8">Measure: enrollments.</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="317.2">Grouping: term. Step 7</text><rect fill="#FFFFFF" height="165.0" rx="8" stroke="#2B1D12" stroke-dasharray="6 4" stroke-width="1.5" width="284" x="296" y="172.2"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="308" y="200.2">Visual 2</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="308" y="223.6">question, measure,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="308" y="247.0">grouping, chart, step</text><rect fill="#FFFFFF" height="94.8" rx="8" stroke="#2B1D12" stroke-dasharray="6 4" stroke-width="1.5" width="284" x="4" y="347.2"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="16" y="375.2">Visual 3</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="398.6">question, measure,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="422.0">grouping, chart, step</text><rect fill="#FFFFFF" height="94.8" rx="8" stroke="#2B1D12" stroke-dasharray="6 4" stroke-width="1.5" width="284" x="296" y="347.2"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="308" y="375.2">Visual 4</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="308" y="398.6">question, measure,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="308" y="422.0">grouping, chart, step</text><rect fill="#FFFFFF" height="94.8" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="452.0"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="16" y="480.0">Visual 5: KPI cards</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="503.4">Total enrollments</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="526.8">Missing grades, target 0</text></svg><figcaption>One page, five visuals, two filters. Day 6 builds it. <a class="full art-narrow" href="img/dashboard-sketch.svg">Open this diagram at full size</a><a class="full art-wide" href="img/dashboard-sketch-wide.svg">Open this diagram at full size</a></figcaption></figure>
+<p>You are finished when one page holds five visuals, each with its question, measure, grouping, chart and step, and the two filters. If you are stuck, reuse today's steps: 7 for the trend, 9 and 11 for the bars and the top five. The KPI cards are in the notes, Idea 2.</p>
+<section class="mark prove"><h2 id="prove-it"><span class="mark-chip">PROVE IT</span> Prove it</h2>
+<p>Run these two queries in psql after step 13. They check today's totals against the fact table itself. Copy their output into your evidence.</p>
+<pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS fact_rows FROM fact_enrollment;
+
+SELECT dc.department, ds.campus,
+       GROUPING(dc.department) AS all_departments,
+       GROUPING(ds.campus) AS all_campuses,
+       SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_student ds ON fe.student_key = ds.student_key
+JOIN dim_course dc ON fe.course_key = dc.course_key
+GROUP BY CUBE (dc.department, ds.campus)
+ORDER BY dc.department, ds.campus;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>73</code>: the same total as every roll-up. Then the total row: psql prints <code>| | 1 | 1 | 73</code>, and DBeaver shows [NULL] in its first two cells.</span></p>
+</section><section class="mark break"><h2 id="break-it"><span class="mark-chip">BREAK IT</span> Break it</h2>
+<p>Roll up the grades and read the empty rows without GROUPING().</p>
+<pre tabindex="0"><code class="language-sql">SELECT fe.grade, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+GROUP BY ROLLUP (fe.grade)
+ORDER BY fe.grade;
+</code></pre>
+<p>You see two rows with an empty grade: <code>| 18</code> and <code>| 73</code>. In DBeaver both show [NULL]. Nothing on screen says which one is the total.</p>
+<p>To check, run step 13: GROUPING() is 1 on the total and 0 on the grades not entered yet. The fix: always add GROUPING() when a column can hold real empty values.</p>
+</section><section class="mark restore"><h2 id="if-your-result-is-wrong"><span class="mark-chip">IF WRONG</span> If your result is wrong</h2>
+<p>First, check the warehouse. If step 3 does not show 20, 7, 4 and 73, do step 1 again: the launcher restores the warehouse from <code class="long">days\day-4\reference\dw_complete.sql</code>. Then do step 2 again.</p>
+<p>If a query's result is still wrong, the correct output of today is in <code>reference/</code>. <a href="reference/d5_olap_queries.sql">d5_olap_queries.sql</a> holds steps 3 to 13. To see every correct result, type this at the <code>thara=#</code> prompt:</p>
+<p><code class="long">\i ../days/day-5/reference/d5_olap_queries.sql</code></p>
+<p>psql runs each query and prints its result under its step number, so you can compare. The file is in <code>days\day-5\reference</code>, and it only reads the warehouse. You may use it whenever you need to, and it costs you no marks. One bad result never blocks the rest of the module.</p>
+</section><h2 id="todays-deliverable">Today's deliverable</h2>
+<p>The plan names it: five OLAP queries, one per operation, and a dashboard sketch.</p>
+<p>That is two things, made by you alone. The five queries are steps 4, 5, 7, 9 and 10: slice, dice, drill down, roll up and pivot. Keep each one with its psql output. The dashboard sketch is your page from Exercise 6. Day 6 builds it in Metabase, so it is your plan for that day.</p>
+<section class="mark evidence"><h2 id="evidence"><span class="mark-chip">EVIDENCE</span> Evidence</h2>
+<p>Keep these in folder <code>day-5</code> of your evidence repository. <a href="../../getting-started.html#your-evidence-repository">Getting started</a> shows how to make it.</p>
+<ul>
+<li><code>five-operations.txt</code>: the five queries, each with its psql output, then the output of Prove it. To copy from the psql window, drag across the text with the mouse, then press Enter. Paste into Notepad, and save the file in your <code>work</code> folder before you upload it.</li>
+<li><code>dashboard-sketch.jpg</code>: a photograph of your dashboard sketch.</li>
+</ul>
+</section><h2 id="thara-connection">Thara connection</h2>
+<p>The Dean asked for totals by department, by campus and in total. Step 11 gives all three in one pass, and each adds up to 73. The Registrar can now tell a grade not entered yet from a total. Tomorrow, the Dean's dashboard reads these same rows.</p>
+
+<section class="resources" aria-labelledby="h-res"><h2 id="h-res">Everything for this lab</h2><ul><li><a href="slides/day-5-lab.pdf">Slides for this lab (PDF)</a></li><li><a href="plays/p5-words.html">Words ladder: the day&#x27;s twelve words</a> (practice)</li><li><a href="plays/p5-1-metric-or-kpi.html">Metric or KPI?</a> (practice)</li><li><a href="plays/p5-2-read-the-result.html">Read the result</a> (practice)</li><li><a href="plays/p5-quiz.html">Day quiz: nine Thara situations</a> (practice)</li></ul></section><div class="progress-box"><button class="btn" type="button" data-progress="d5l">Mark this lab as done</button><span class="progress-note">A record for you, saved only on this device. It never locks or unlocks anything.</span></div><nav class="pager" aria-label="Page navigation"><span>Previous: <a href="../../days/day-5/notes.html">Day 5 theory</a></span><span><a href="index.html">Day 5</a></span><span></span></nav>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p class="author">&copy; Niranga Dharmaratna, School of Computing &amp; Engineering, National Institute of Business Management</p>
+<p>Content licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>; code licensed MIT; Open Sans under the SIL Open Font Licence.</p>
+<p>Dates and submissions are announced for your cohort. The Thara Institute of Computing is fictional.</p>
+<p>Anything you mark as done is saved only on this device. Nothing leaves it.</p>
+</div></footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

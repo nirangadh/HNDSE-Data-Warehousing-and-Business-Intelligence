@@ -180,6 +180,43 @@
 <h3 id="non-additive-measure">non-additive measure</h3>
 <p>A measure that cannot be added across a dimension, so it is counted again at each level.
 <em>Thara example:</em> 2023/2024 had 7 students in Semester 1 and 8 in Semester 2, but 14 in the year.</p>
+<h2 id="day-5">Day 5</h2>
+<h3 id="grouping-sets">GROUPING SETS</h3>
+<p>A GROUP BY that lists the levels you want in one query. Each level is a list of columns in brackets, and the empty list () is the grand total.
+<em>Thara example:</em> GROUPING SETS ((dc.department), (ds.campus), ()) returns Business 18, Computing 55, the four campuses and the total 73.</p>
+<h3 id="rollup">ROLLUP</h3>
+<p>A GROUP BY that returns the levels of a hierarchy: every column you name, then one column fewer at a time, down to the grand total.
+<em>Thara example:</em> ROLLUP (dc.department, dc.course_name) returns each course, then Business 18 and Computing 55, then 73.</p>
+<h3 id="cube-operator">CUBE operator</h3>
+<p>A GROUP BY that returns every combination of the columns you name, with every subtotal.
+<em>Thara example:</em> CUBE (dc.department, ds.campus) returns 15 rows, from Business at Colombo, 8, to the total, 73.</p>
+<h3 id="grouping-function">GROUPING function</h3>
+<p>GROUPING(column) returns 1 on a row where that column is totalled, and 0 on a row of real data. It tells a subtotal from a value nobody entered.
+<em>Thara example:</em> In a roll-up of grades, GROUPING is 1 on the total, 73, and 0 on the 18 grades not entered yet.</p>
+<h3 id="subtotal">subtotal</h3>
+<p>A row that adds up a group of detail rows. Its cell for the column it adds up is empty: blank in psql, and [NULL] in DBeaver.
+<em>Thara example:</em> Business 18 is the subtotal of Financial Accounting, 8, and Marketing Principles, 10.</p>
+<h3 id="metric">metric</h3>
+<p>Any number you can measure from the warehouse. On its own it says nothing about whether the news is good or bad.
+<em>Thara example:</em> Enrollments per academic year: 21, then 52.</p>
+<h3 id="kpi">KPI</h3>
+<p>A key performance indicator: a metric with a target and an owner who acts on it.
+<em>Thara example:</em> Grades missing for terms that have ended, 4 now, with a target of 0, owned by the Registrar.</p>
+<h3 id="target">target</h3>
+<p>The value a KPI should reach. It turns a number into good or bad news, and it is set by someone in the institute.
+<em>Thara example:</em> The Dean set the Registrar's target for missing grades at 0.</p>
+<h3 id="business-intelligence">business intelligence</h3>
+<p>The tools and steps that turn warehouse data into the numbers people decide with, each for the role that owns them.
+<em>Thara example:</em> The Dean, the Registrar and the Head of Computing each get their own dashboard from one warehouse.</p>
+<h3 id="bi-architecture">BI architecture</h3>
+<p>The chain from the source systems, through ETL, into the warehouse, then to a BI tool and its dashboards.
+<em>Thara example:</em> The registration system and the registry feed ETL, ETL loads the warehouse, and Metabase reads it on Day 6.</p>
+<h3 id="self-service-bi">self-service BI</h3>
+<p>People asking their own questions of one governed warehouse in a BI tool, without waiting for someone to write SQL.
+<em>Thara example:</em> The Head of Computing builds his own enrollment chart in Metabase.</p>
+<h3 id="governance">governance</h3>
+<p>Who owns what in BI: the warehouse team owns the definitions, and the users own their questions.
+<em>Thara example:</em> One fact row is one enrollment, whoever asks the question.</p>
 <nav class="pager" aria-label="Page navigation"><span></span><span><a href="index.html">All days</a></span><span></span></nav>
 </div>
 </main>

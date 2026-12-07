@@ -89,6 +89,7 @@ The lab sheets write each result the way psql prints it. This is how each one lo
 | The lab sheet shows | What it means | In DBeaver you see |
 |---|---|---|
 | `Database Systems \| 9` | one row of a result, its columns split by `\|` | one row of the result grid, the same values in the same order |
+| `Business \| \| 18` | an empty cell: no value, because the row is a subtotal or nobody entered one | `[NULL]` in that cell |
 | `(6 rows)` | how many rows the result has | the count of rows at the foot of the result, such as `6 row(s) fetched` |
 | `SET`, `CREATE TABLE`, `DROP TABLE` | the statement ran | no error. The **Statistics** tab shows `Updated Rows 0` |
 | `INSERT 0 6` | rows were added: the last number is the count, and the `0` before it is always `0` | the **Statistics** tab shows `Updated Rows 6` |
