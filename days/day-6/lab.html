@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="hndse-dwbi-site">
+<title>Lab 6: Build the dashboard | Data Warehousing and Business Intelligence</title>
+<meta name="author" content="Niranga Dharmaratna">
+<meta name="description" content="Day 6 lab sheet: Build the dashboard. You build the Dean&#x27;s dashboard in Metabase, from the sketch you drew on Day 5. You make five visuals and two...">
+<meta name="robots" content="index, follow">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-6/lab.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Data Warehousing and Business Intelligence">
+<meta property="og:title" content="Lab 6: Build the dashboard">
+<meta property="og:description" content="Day 6 lab sheet: Build the dashboard. You build the Dean&#x27;s dashboard in Metabase, from the sketch you drew on Day 5. You make five visuals and two...">
+<meta property="og:url" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-6/lab.html">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/assets/img/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Dean, the Registrar and the Head of Computing of the Thara Institute of Computing at a whiteboard, with two students.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","author":{"@type":"Person","affiliation":{"@type":"Organization","name":"School of Computing & Engineering, National Institute of Business Management"},"name":"Niranga Dharmaratna"},"description":"Day 6 lab sheet: Build the dashboard. You build the Dean's dashboard in Metabase, from the sketch you drew on Day 5. You make five visuals and two...","inLanguage":"en-GB","isAccessibleForFree":true,"isPartOf":{"@id":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/#course","@type":"Course","name":"Data Warehousing and Business Intelligence","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/"},"learningResourceType":"Lab sheet","license":"https://creativecommons.org/licenses/by-nc-sa/4.0/","name":"Lab 6: Build the dashboard","url":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-6/lab.html"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/","name":"Data Warehousing and Business Intelligence","position":1},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-6/","name":"Day 6","position":2},{"@type":"ListItem","item":"https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-6/lab.html","name":"Lab 6: Build the dashboard","position":3}]}</script>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header"><div class="wrap"><div><p class="eyebrow"><a href="../../index.html">Data Warehousing and Business Intelligence | Level 4</a></p><h1>Build the dashboard</h1><p class="sub">Day 6, lab sheet</p><div class="bars" aria-hidden="true"><i></i><i></i></div></div></div></header>
+<main id="main">
+<div class="wrap prose">
+<div class="meta"><span class="badge" title="Learning outcome 5">LO5</span><span class="chip">You build: component 7</span></div>
+<p>You build the Dean's dashboard in Metabase, from the sketch you drew on Day 5. You make five visuals and two filters, and check each number with a query in psql.</p>
+<div class="table-wrap"><table class="meta-table">
+
+<tbody>
+<tr>
+<td>Learning outcomes</td>
+<td>LO5</td>
+</tr>
+<tr>
+<td>You build</td>
+<td>component 7, Dashboard</td>
+</tr>
+<tr>
+<td>Input</td>
+<td>your Day 5 sketch, and <code>dw_complete.sql</code>, restored from <code>days\day-4\reference</code> by the launcher</td>
+</tr>
+<tr>
+<td>Today's deliverable</td>
+<td>published interactive dashboard with five visuals and filters</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="before-you-start">Before you start</h2>
+<p>Do these in order. Metabase must find the restored warehouse when you connect it.</p>
+<ol>
+<li>
+<p><strong>Check your setup.</strong> Double-click <code>setup\0_check_setup.bat</code>. <span class="expect"><b class="expect-label">You should see</b> every line says PASS, including Java, Metabase, <code class="long">days\day-4\reference\dw_complete.sql</code> and <code class="long">days\day-6\reference\d6_dashboard_checks.sql</code>. If a line says FAIL, do what it says, then run the check again.</span></p>
+</li>
+<li>
+<p><strong>Start PostgreSQL.</strong> Double-click <code class="long">setup\1_start_postgres.bat</code>. <span class="expect"><b class="expect-label">You should see</b> a line that says <code class="long">PASS  PostgreSQL is running</code>, or <code class="long">PASS  PostgreSQL is already running</code>. Keep its window open.</span></p>
+</li>
+<li>
+<p><strong>Restore the warehouse.</strong> Double-click <code class="long">setup\restore_warehouse.bat</code>. <span class="expect"><b class="expect-label">You should see</b> <code class="long">PASS  The warehouse is restored: 20, 7, 4 and 73 rows.</code> If it says <code class="long">FAIL  PostgreSQL is not running</code>, do item 2 again, then restore again.</span></p>
+</li>
+<li>
+<p><strong>Start Metabase.</strong> Double-click <code class="long">setup\4_start_metabase.bat</code>, and keep its window open. The first start takes longer than the others. Wait until the window shows <code class="long">Metabase Initialization COMPLETE</code>. Then open <code>http://localhost:3300</code> in your browser.</p>
+<p><span class="expect"><b class="expect-label">You should see</b> Metabase's first page. If the page does not open, wait for the line in the window, then try again.</span></p>
+</li>
+<li>
+<p><strong>Make your account, the first time only.</strong> It stays on your computer.</p>
+<ul>
+<li>Click <strong>Let's get started</strong>, and fill in the form. For the email, use your name at the institute, such as <code>you@thara.example</code>. Never use your own email address.</li>
+<li>Choose a password of 15 characters or more, with at least one digit. Three or four words and a number are easy to remember. Keep it somewhere safe, because Day 7 uses it too.</li>
+<li>If Metabase asks what you will use it for, choose <strong>Self-service analytics for my own company</strong>.</li>
+<li>If it asks for your data now, choose to add it later. Step 1 does that.</li>
+<li>If it asks to collect usage data, turn that off.</li>
+<li>At the end, choose <strong>Take me to Metabase</strong>.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> Metabase's home page. If it refuses the password, choose a longer one. If you already have an account, sign in with it.</span></p>
+</li>
+<li>
+<p><strong>Put your Day 5 sketch beside you.</strong> It is your plan. <span class="expect"><b class="expect-label">You should see</b> one page with five visuals and two filters. If you have no sketch, draw it first, as <a href="../day-5/lab.html#steps">Day 5, Exercise 6</a> shows.</span></p>
+</li>
+</ol>
+<p>Your sketch calls the fifth visual number cards, because it is two cards. Total enrollments has no target, so it is a metric card. Missing grades has the target 0, so it is a KPI card. That is why five visuals make six cards.</p>
+<h2 id="objective">Objective</h2>
+<p>At the end of this lab, the Dean's dashboard is published in Metabase. It has five visuals for one role, and two filters that change every card. You have proved each number with a query on the same warehouse.</p>
+<div class="qc"><p class="qc-label">Quick check</p><p class="qc-q">You set the academic year filter to 2024/2025. The total card changes from 73 to 52, and the missing-grades card still shows 4. Is the missing-grades card connected to the filter?</p><ol class="qc-opts"><li>No, because a connected card always changes</li><li data-right="">You cannot tell yet: all four missing grades are in 2024/2025, so test it with 2023/2024, where it must show 0<span class="qc-key"> (answer)</span></li><li>Yes, because every card on a dashboard is connected by itself</li></ol><p class="qc-why"><strong>Why:</strong> A card that does not change may be connected, or not. Choose a value that must change it. Under 2023/2024 the count is 0, so a card that still shows 4 is not connected.</p></div>
+<h2 id="steps">Steps</h2>
+<p>Every step says what to do, what you should see, and what to do if you do not see it. If you do not see the expected result, stop and fix that step before you go on.</p>
+<p>Today uses two tools. You build each visual in Metabase, in your browser. Then you check its numbers in psql, in the window that <code>setup\open_psql.bat</code> opens. To run a query of more than one line, copy it from this sheet and paste it at the <code>thara=#</code> prompt with Ctrl+V.</p>
+<p>Four things about Metabase help you read the steps.</p>
+<ul>
+<li><strong>A question in Metabase is a saved query and its chart.</strong> It is not the Dean's question, which is in your sketch. This sheet says "a new question" for Metabase's kind.</li>
+<li><strong>Metabase makes names easier to read.</strong> <code>fact_enrollment</code> becomes Fact Enrollment, and <code>course_name</code> becomes Course Name.</li>
+<li><strong>Metabase joins for you.</strong> It follows each key of the fact table to its dimension. So Full Date is under Date Key, Course Name is under Course Key, and Campus is under Student Key.</li>
+<li><strong>There are two kinds of filter.</strong> A filter inside a question is part of that question, and it is always on. A dashboard filter is a choice at the top of the page, and you change it while you read.</li>
+</ul>
+<p class="segment">Exercise 1: Connect Metabase</p>
+<ol class="steps">
+<li data-n="1">
+<p><strong>Add the warehouse to Metabase.</strong></p>
+<ul>
+<li>Click the <strong>grid</strong> icon at the top right. Choose <strong>Admin</strong>, then <strong>Databases</strong>, and then the button that adds a database.</li>
+<li>Choose PostgreSQL, and fill in the form. <strong>Display name</strong> is Thara warehouse, and <strong>Host</strong> is localhost.</li>
+<li><strong>Port</strong> is <code>15432</code>, or the number you set. <strong>Database name</strong> is thara, and <strong>Username</strong> is postgres. Leave <strong>Password</strong> empty.</li>
+<li>Under <strong>Schemas</strong>, choose <strong>Only these...</strong> and type warehouse. Then save, at the bottom of the form.</li>
+<li>Open <code>http://localhost:3300</code> again, to leave the admin pages. Choose <strong>+ New</strong>, then <strong>Question</strong>, and open Thara warehouse.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> Four tables: Dim Course, Dim Date, Dim Student and Fact Enrollment. They are <code>dim_course</code>, <code>dim_date</code>, <code>dim_student</code> and <code>fact_enrollment</code>, with the names made easier to read.</span><span class="fails"><b class="expect-label">If it fails</b> If the connection is refused, the port is wrong, or PostgreSQL is not running. Start PostgreSQL, check the port, and save again. <code class="long">Courses, Enrollments, Instructors, Students</code> means the schema is registration, the source system. Open the database in Admin again, and change the schema to warehouse. Tables such as Orders and Products belong to Metabase's own Sample Database. Open Thara warehouse instead.</span></p>
+</li>
+<li data-n="2">
+<p><strong>Open a psql window for the checks. Double-click setup\open_psql.bat, type psql -d thara and press Enter. Then point psql at the warehouse.</strong>
+<code class="cmd">SET search_path TO warehouse;</code>
+<span class="expect"><b class="expect-label">You should see</b> psql prints <code>SET</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>Connection refused</code> means PostgreSQL is not running. Double-click setup\1_start_postgres.bat, then type psql -d thara again.</span></p>
+</li>
+<li data-n="3">
+<p><strong>Make the collection and the empty dashboard.</strong></p>
+<ul>
+<li>In the left sidebar, click the <strong>+</strong> button at the top of <strong>Collections</strong>. Name the collection Dean of Academic Affairs, and create it.</li>
+<li>Choose <strong>+ New</strong>, then <strong>Dashboard</strong>. Name it Dean's dashboard, and choose the collection Dean of Academic Affairs. Click <strong>Create</strong>.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> An empty dashboard called Dean's dashboard, in the collection Dean of Academic Affairs.</span><span class="fails"><b class="expect-label">If it fails</b> If the dashboard is in your personal collection, it is not published. Open that collection, click the three-dot menu (<strong>...</strong>) beside the dashboard, and choose <strong>Move</strong>. Then choose Dean of Academic Affairs.</span></p>
+</li>
+</ol>
+<p class="segment">Exercise 2: First chart, the trend</p>
+<p>Enrollments per term is a change over time, so it is a line, with time in order.</p>
+<ol class="steps" start="4">
+<li data-n="4">
+<p><strong>Build visual 1, the trend.</strong></p>
+<ul>
+<li>Choose <strong>+ New</strong>, then <strong>Question</strong>. Pick Thara warehouse, then Fact Enrollment.</li>
+<li>In <strong>Summarize</strong>, choose <strong>Sum of ...</strong>, then Enrollment Count.</li>
+<li>To group it, open Date Key and choose Full Date. Check that it is grouped by month.</li>
+<li>Click <strong>Visualize</strong>. If you do not see a line, click <strong>Visualization</strong> at the bottom left, and choose Line.</li>
+<li>Click <strong>Save</strong>. Name it Enrollments per term, and save it to Dean's dashboard. Then save the dashboard.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> A line with four points, in time order: 10, 11, 31 and 21.</span><span class="fails"><b class="expect-label">If it fails</b> Three points, <code>10, 42, 21</code>, mean the line is grouped by year. That is the calendar year, not the academic year. Change the grouping to month.</span></p>
+</li>
+<li data-n="5">
+<p><strong>Check visual 1 with SQL. Run this in psql, and compare each row with a point on your line.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT dd.full_date, dd.semester, dd.academic_year, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dd.full_date, dd.semester, dd.academic_year
+ORDER BY dd.full_date;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> Four rows in time order, from <code class="long">2023-09-01 | Semester 1 | 2023/2024 | 10</code> to <code class="long">2025-02-01 | Semester 2 | 2024/2025 | 21</code>.</span><span class="fails"><b class="expect-label">If it fails</b> Counts in the order <code>10, 31, 11, 21</code> are sorted by semester, not by time. Write ORDER BY dd.full_date. A first row <code class="long">2023-09-01 | Semester 1 | 2023/2024 | 3</code> means the warehouse still holds the Day 2 seed. Run the restore from Before you start. Then open the database in Admin and click <strong>Sync database schema</strong>.</span></p>
+</li>
+</ol>
+<p class="segment">Exercise 3: Four more visuals</p>
+<p>Each visual is a new question on the same table, Fact Enrollment. Only the grouping and the chart change. If a word is not where a step says, <a href="reference/d6_question_recipes.html">d6_question_recipes.md</a> lists every choice of every visual in one place.</p>
+<ol class="steps" start="6">
+<li data-n="6">
+<p><strong>Build visual 2, enrollments per course.</strong></p>
+<ul>
+<li>Start a new question on Fact Enrollment, and summarize by <strong>Sum of ...</strong> Enrollment Count, as in step 4.</li>
+<li>To group it, open Course Key and choose Course Name.</li>
+<li>Add a sort step. Sort by Sum of Enrollment Count, largest first, then by Course Name.</li>
+<li>Click <strong>Visualize</strong>, and choose Row. It is a bar chart on its side, so the long course names fit.</li>
+<li>Save it to Dean's dashboard as Enrollments per course.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> Seven bars, from Database Systems, 18, at the top, down to Networking Fundamentals, 7. Four courses tie at 10.</span><span class="fails"><b class="expect-label">If it fails</b> If the first bar is <code class="long">Data Warehousing and Business Intelligence | 10</code>, the bars are in alphabetical order. Add the sort step, with the sum first.</span></p>
+</li>
+<li data-n="7">
+<p><strong>Check visual 2 with SQL, and compare each row with a bar.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT dc.course_name, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_course dc ON fe.course_key = dc.course_key
+GROUP BY dc.course_name
+ORDER BY enrollments DESC, dc.course_name;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> Seven rows, from <code>Database Systems | 18</code> to <code class="long">Networking Fundamentals | 7</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">must appear in the GROUP BY clause</code> means you grouped by course_id but selected course_name. Group by the column you show.</span></p>
+</li>
+<li data-n="8">
+<p><strong>Build visual 3, enrollments per campus.</strong></p>
+<ul>
+<li>Start a new question on Fact Enrollment, and summarize by <strong>Sum of ...</strong> Enrollment Count.</li>
+<li>To group it, open Student Key and choose Campus.</li>
+<li>Click <strong>Visualize</strong>, and choose Bar. Check that the axis of the bars starts at zero.</li>
+<li>Save it to Dean's dashboard as Enrollments per campus.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> Four bars: Colombo 24, Kandy 18, Online 20 and Unknown 11. Unknown holds the enrollments of students with no registry record.</span><span class="fails"><b class="expect-label">If it fails</b> Three bars that add up to <code>62</code> mean the Unknown campus is filtered out. Remove that filter, and keep Unknown visible.</span></p>
+</li>
+<li data-n="9">
+<p><strong>Check visual 3 with SQL, and compare each row with a bar.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT ds.campus, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_student ds ON fe.student_key = ds.student_key
+GROUP BY ds.campus
+ORDER BY ds.campus;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> Four rows, from <code>Colombo | 24</code> to <code>Unknown | 11</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">column ds.campus does not exist</code> means the warehouse still holds the Day 2 seed, which has no campus. Run the restore from Before you start. <code>(3 rows)</code> means a WHERE line removes the Unknown campus. Delete that line.</span></p>
+</li>
+<li data-n="10">
+<p><strong>Build visual 4, the top five courses.</strong></p>
+<ul>
+<li>Start a new question on Fact Enrollment, and summarize by <strong>Sum of ...</strong> Enrollment Count.</li>
+<li>Group by Course Name, and add a second grouping, Department. Both are under Course Key.</li>
+<li>Sort by Sum of Enrollment Count, largest first, then by Course Name. Add a row limit of 5.</li>
+<li>Click <strong>Visualize</strong>, and choose Table. Save it to Dean's dashboard as Top five courses.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> Five rows: Database Systems, 18, then the four courses that tie at 10, in alphabetical order.</span><span class="fails"><b class="expect-label">If it fails</b> If <code class="long">Networking Fundamentals | Computing | 7</code> is at the top, the smallest comes first. Change the sort to largest first.</span></p>
+</li>
+<li data-n="11">
+<p><strong>Check visual 4 with SQL, and compare each row with your table.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT dc.course_name, dc.department, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_course dc ON fe.course_key = dc.course_key
+GROUP BY dc.course_name, dc.department
+ORDER BY enrollments DESC, dc.course_name
+LIMIT 5;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>(5 rows)</code>, from <code class="long">Database Systems | Computing | 18</code> to <code class="long">Web Development | Computing | 10</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code>(7 rows)</code> means the LIMIT line is missing, so you see every course. Add LIMIT 5.</span></p>
+</li>
+<li data-n="12">
+<p><strong>Build visual 5, first card: total enrollments, a metric card.</strong></p>
+<ul>
+<li>Start a new question on Fact Enrollment, and summarize by <strong>Sum of ...</strong> Enrollment Count. Add no grouping.</li>
+<li>Click <strong>Visualize</strong>, and choose Number. Save it to Dean's dashboard as Total enrollments.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> One number, 73.</span><span class="fails"><b class="expect-label">If it fails</b> <code>20</code> means you counted the rows of Dim Student, which are students, not enrollments. Start from Fact Enrollment, and sum Enrollment Count.</span></p>
+</li>
+<li data-n="13">
+<p><strong>Build visual 5, second card: missing grades, a KPI card.</strong></p>
+<ul>
+<li>Start a new question on Fact Enrollment. Add a filter on Grade, and choose <strong>Is empty</strong>.</li>
+<li>Add a second filter. Open Date Key, choose Full Date, and keep the dates before <code>2025-02-01</code>.</li>
+<li>Summarize by <strong>Count of rows</strong>. Add no grouping.</li>
+<li>Click <strong>Visualize</strong>, and choose Number. Save it to Dean's dashboard as Missing grades for ended terms, target 0.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> One number, 4. The term still running starts on <code>2025-02-01</code>, so the second filter keeps only terms that have ended.</span><span class="fails"><b class="expect-label">If it fails</b> <code>18</code> means the second filter is missing, so the card also counts the 14 allowed blanks of the running term. Add the filter on Full Date.</span></p>
+</li>
+<li data-n="14">
+<p><strong>Check both number cards with one query.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT SUM(fe.enrollment_count) AS total_enrollments,
+       COUNT(*) FILTER (WHERE fe.grade IS NULL AND dd.full_date &lt; '2025-02-01') AS missing_grades
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>73 | 4</code>: the metric card, then the KPI card.</span><span class="fails"><b class="expect-label">If it fails</b> <code>73 | 18</code> means the condition on dd.full_date is missing. Copy the whole second line.</span></p>
+</li>
+</ol>
+<p>Why does the total card sum, when the missing-grades card counts rows? Under 2023/2024 there are no missing grades. A count of no rows is 0. A sum of no rows is empty, so a sum would leave the card without its 0.</p>
+<p class="segment">Exercise 4: Filters and the dashboard</p>
+<p>A dashboard filter works only on the cards you connect it to. On each card, you say which column the filter narrows.</p>
+<figure class="art"><svg aria-labelledby="flt-t flt-d" class="art-narrow" role="img" style="--art-vbw:320px" viewbox="0 0 320 661.0"><title id="flt-t">Two filters, six cards</title><desc id="flt-d">The academic year filter is connected to Academic Year, under Date Key, on every one of six cards. The department filter is connected to Department, under Course Key, on every card. A table shows the two number cards, total enrollments and missing grades. No filter: 73 and 4. 2023/2024: 21 and 0. 2024/2025: 52 and 4. Business: 18 and 0. Computing: 55 and 4.</desc><rect fill="#FFFFFF" height="661.0" width="320" x="0" y="0"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="17" font-weight="700" text-anchor="middle" x="160" y="22">Two filters, six cards</text><rect fill="#EB5600" height="81.3" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="46.1"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" x="16" y="72.1">Academic year filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="92.9">connected to Date Key, then</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="112.4">Academic Year, on every card</text><rect fill="#EB5600" height="81.3" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="135.4"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" x="16" y="161.4">Department filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="182.2">connected to Course Key, then</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="16" y="201.7">Department, on every card</text><path d="M160 220.7 L160 244.7" stroke="#2B1D12" stroke-width="2.5"></path><path d="M160 244.7 L164.8 234.8 L155.2 234.8 Z" fill="#2B1D12"></path><rect fill="#F5EDE0" height="218.8" rx="8" stroke="#2B1D12" stroke-width="1.5" width="312" x="4" y="248.7"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" x="160.0" y="274.7">The six cards</text><rect fill="#FFFFFF" height="26.2" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="292.0" x="14.0" y="286.7"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160.0" y="304.7">Total enrollments</text><rect fill="#FFFFFF" height="26.2" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="292.0" x="14.0" y="315.2"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160.0" y="333.2">Missing grades</text><rect fill="#FFFFFF" height="26.2" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="292.0" x="14.0" y="343.7"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160.0" y="361.7">Enrollments per term</text><rect fill="#FFFFFF" height="26.2" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="292.0" x="14.0" y="372.2"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160.0" y="390.2">Enrollments per course</text><rect fill="#FFFFFF" height="26.2" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="292.0" x="14.0" y="400.7"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160.0" y="418.7">Enrollments per campus</text><rect fill="#FFFFFF" height="26.2" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="292.0" x="14.0" y="429.2"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="middle" x="160.0" y="447.2">Top five courses</text><rect fill="#F5EDE0" height="44.3" width="312" x="4" y="481.4"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="8" y="498.7">Filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="114.1" y="498.7">Total</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="start" x="114.1" y="516.7">enrollments</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" x="312" y="498.7">Missing</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" x="312" y="516.7">grades</text><path d="M4 525.7 L316 525.7" stroke="#2B1D12" stroke-width="1.5"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="8" y="543.0">No filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="114.1" y="543.0">73</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" x="312" y="543.0">4</text><path d="M4 552.0 L316 552.0" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="8" y="569.2">2023/2024</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="114.1" y="569.2">21</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" x="312" y="569.2">0</text><path d="M4 578.2 L316 578.2" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="8" y="595.5">2024/2025</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="114.1" y="595.5">52</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" x="312" y="595.5">4</text><path d="M4 604.5 L316 604.5" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="8" y="621.7">Business</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="114.1" y="621.7">18</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" x="312" y="621.7">0</text><path d="M4 630.7 L316 630.7" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="8" y="648.0">Computing</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" x="114.1" y="648.0">55</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="end" x="312" y="648.0">4</text><path d="M4 657.0 L316 657.0" stroke="#E8DFD0" stroke-width="1"></path></svg><svg aria-labelledby="fltw-t fltw-d" class="art-wide" role="img" style="--art-w:584px" viewbox="0 0 584 596.5"><title id="fltw-t">Two filters, six cards</title><desc id="fltw-d">The academic year filter is connected to Academic Year, under Date Key, on every one of six cards. The department filter is connected to Department, under Course Key, on every card. A table shows the two number cards, total enrollments and missing grades. No filter: 73 and 4. 2023/2024: 21 and 0. 2024/2025: 52 and 4. Business: 18 and 0. Computing: 55 and 4.</desc><rect fill="#FFFFFF" height="596.5" width="584" x="0" y="0"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="292" y="26">Two filters, six cards</text><rect fill="#EB5600" height="120.8" rx="8" stroke="#2B1D12" stroke-width="1.5" width="284" x="4" y="56.0"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" x="16" y="86.0">Academic year filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="112.0">connected to Date Key,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="135.4">then Academic Year, on</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="16" y="158.8">every card</text><rect fill="#EB5600" height="120.8" rx="8" stroke="#2B1D12" stroke-width="1.5" width="284" x="296" y="56.0"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="start" x="308" y="86.0">Department filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="308" y="112.0">connected to Course Key,</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="308" y="135.4">then Department, on every</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="308" y="158.8">card</text><path d="M146 178.8 L146 202.8" stroke="#2B1D12" stroke-width="2.5"></path><path d="M146 202.8 L150.8 192.9 L141.2 192.9 Z" fill="#2B1D12"></path><path d="M438 178.8 L438 202.8" stroke="#2B1D12" stroke-width="2.5"></path><path d="M438 202.8 L442.8 192.9 L433.2 192.9 Z" fill="#2B1D12"></path><rect fill="#F5EDE0" height="161.1" rx="8" stroke="#2B1D12" stroke-width="1.5" width="576" x="4" y="206.8"></rect><text class="art-title" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" x="292.0" y="236.8">The six cards</text><rect fill="#FFFFFF" height="31.5" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="274.0" x="14.0" y="248.8"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="151.0" y="270.4">Total enrollments</text><rect fill="#FFFFFF" height="31.5" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="274.0" x="296.0" y="248.8"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="433.0" y="270.4">Missing grades</text><rect fill="#FFFFFF" height="31.5" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="274.0" x="14.0" y="286.6"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="151.0" y="308.2">Enrollments per term</text><rect fill="#FFFFFF" height="31.5" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="274.0" x="296.0" y="286.6"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="433.0" y="308.2">Enrollments per course</text><rect fill="#FFFFFF" height="31.5" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="274.0" x="14.0" y="324.4"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="151.0" y="346.0">Enrollments per campus</text><rect fill="#FFFFFF" height="31.5" rx="5" stroke="#BDBDAC" stroke-width="1.5" width="274.0" x="296.0" y="324.4"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="middle" x="433.0" y="346.0">Top five courses</text><rect fill="#F5EDE0" height="53.1" width="576" x="4" y="381.9"></rect><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="8" y="402.6">Filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="238.4" y="402.6">Total</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" x="238.4" y="424.2">enrollments</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" x="576" y="402.6">Missing grades</text><path d="M4 435.0 L580 435.0" stroke="#2B1D12" stroke-width="1.5"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="8" y="455.7">No filter</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="238.4" y="455.7">73</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" x="576" y="455.7">4</text><path d="M4 466.5 L580 466.5" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="8" y="487.2">2023/2024</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="238.4" y="487.2">21</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" x="576" y="487.2">0</text><path d="M4 498.0 L580 498.0" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="8" y="518.7">2024/2025</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="238.4" y="518.7">52</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" x="576" y="518.7">4</text><path d="M4 529.5 L580 529.5" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="8" y="550.2">Business</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="238.4" y="550.2">18</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" x="576" y="550.2">0</text><path d="M4 561.0 L580 561.0" stroke="#E8DFD0" stroke-width="1"></path><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="8" y="581.7">Computing</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" x="238.4" y="581.7">55</text><text class="art-label" fill="#2B1D12" font-family="Open Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" x="576" y="581.7">4</text><path d="M4 592.5 L580 592.5" stroke="#E8DFD0" stroke-width="1"></path></svg><figcaption>One filter, one column, six cards. <a class="full art-narrow" href="img/filters-reach.svg">Open this diagram at full size</a><a class="full art-wide" href="img/filters-reach-wide.svg">Open this diagram at full size</a></figcaption></figure>
+<ol class="steps" start="15">
+<li data-n="15">
+<p><strong>Arrange the dashboard.</strong></p>
+<ul>
+<li>Open Dean's dashboard, and click the <strong>pencil</strong> icon at the top right.</li>
+<li>Drag the two number cards to the top. Put the line below them, then the two bar charts, then the table.</li>
+<li>Drag the bottom right corner of a card to change its size. Make every course name readable.</li>
+<li>Click <strong>Save</strong>.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> One dashboard with six cards: two number cards, a line, two bar charts and a table. Each title says what its card shows.</span><span class="fails"><b class="expect-label">If it fails</b> If a card is missing, its question was saved somewhere else. Open that question, click the three-dot menu (<strong>...</strong>) at the top right, and choose <strong>Add to dashboard</strong>.</span></p>
+</li>
+<li data-n="16">
+<p><strong>Add the academic year filter, and connect it to all six cards.</strong></p>
+<ul>
+<li>Click the <strong>pencil</strong> icon, then the <strong>filter</strong> icon for the whole dashboard. Choose <strong>Text or category</strong>, with <strong>Is</strong>.</li>
+<li>Change its <strong>Label</strong> to Academic year.</li>
+<li>On each card, open the menu and choose Academic Year, under Date Key. Metabase may offer to connect the other cards for you. Check all six.</li>
+<li>Click <strong>Save</strong>. Then set the filter to 2023/2024.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> The total card shows 21, and the missing-grades card shows 0. The line has two points, 10 and 11.</span><span class="fails"><b class="expect-label">If it fails</b> A card that still shows <code>73</code> or <code>4</code> under 2023/2024 is not connected. Edit the filter, and choose its column on that card. Test with 2023/2024, because under 2024/2025 the missing-grades card shows 4 even when it is connected.</span></p>
+</li>
+<li data-n="17">
+<p><strong>Add the department filter, and connect it to all six cards.</strong></p>
+<ul>
+<li>Clear the academic year filter first. Then click the <strong>pencil</strong> icon, and add a second <strong>Text or category</strong> filter.</li>
+<li>Change its <strong>Label</strong> to Department. On each card, choose Department, under Course Key.</li>
+<li>Click <strong>Save</strong>. Then set the filter to Business.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> The total card shows 18, and the missing-grades card shows 0. The course chart has two bars, 10 and 8.</span><span class="fails"><b class="expect-label">If it fails</b> A total of <code>7</code> means both filters are on, Business and 2023/2024. Clear the academic year. A card that still shows <code>73</code> or <code>4</code> is not connected, so choose its column.</span></p>
+</li>
+<li data-n="18">
+<p><strong>Check the academic year filter with SQL. Clear the department filter, set each year in turn, and compare the two number cards.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT dd.academic_year,
+       SUM(fe.enrollment_count) AS total_enrollments,
+       COUNT(*) FILTER (WHERE fe.grade IS NULL AND dd.full_date &lt; '2025-02-01') AS missing_grades
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dd.academic_year
+ORDER BY dd.academic_year;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>2023/2024 | 21 | 0</code> and <code>2024/2025 | 52 | 4</code>. The Dean's KPI asks for no fewer enrollments than the year before. 52 is more than 21, so the target is met.</span><span class="fails"><b class="expect-label">If it fails</b> If you check one year with COUNT(*) and see <code>0 (1 row)</code>, the value matches no row. The academic year is written 2024/2025, with a slash. SUM prints an empty cell there, so check a card that sums with SUM.</span></p>
+</li>
+<li data-n="19">
+<p><strong>Check the department filter with SQL. Clear the academic year filter, set each department in turn, and compare.</strong></p>
+<pre tabindex="0"><code class="language-sql">SELECT dc.department,
+       SUM(fe.enrollment_count) AS total_enrollments,
+       COUNT(*) FILTER (WHERE fe.grade IS NULL AND dd.full_date &lt; '2025-02-01') AS missing_grades
+FROM fact_enrollment fe
+JOIN dim_course dc ON fe.course_key = dc.course_key
+JOIN dim_date dd ON fe.date_key = dd.date_key
+GROUP BY dc.department
+ORDER BY dc.department;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>Business | 18 | 0</code> and <code>Computing | 55 | 4</code>.</span><span class="fails"><b class="expect-label">If it fails</b> <code class="long">missing FROM-clause entry for table "dd"</code> means the JOIN to dim_date is missing. Every alias you use must be joined.</span></p>
+</li>
+<li data-n="20">
+<p><strong>Publish the dashboard, and take five screenshots.</strong></p>
+<ul>
+<li>Clear both filters. Open the collection Dean of Academic Affairs, and check that Dean's dashboard is in it.</li>
+<li>Take one screenshot with no filter. Press Windows+Shift+S, then drag across the dashboard.</li>
+<li>Take one with each academic year, and one with each department. Clear the first filter before you set the second.</li>
+</ul>
+<p><span class="expect"><b class="expect-label">You should see</b> Five pictures. The total card shows 73, then 21 and 52, then 18 and 55, and each picture shows its filter.</span><span class="fails"><b class="expect-label">If it fails</b> If the picture with no filter shows <code>52</code>, the academic year filter is still on. Clear it, and take the picture again.</span></p>
+</li>
+</ol>
+<p>When you are done, walk your dashboard aloud, as if the Dean were listening. Say what each visual answers, and what each filter narrows. You are finished when you can name the role, its decision, and what every visual is for, without reading. If you are stuck, start from the Dean's question in your sketch, and point to the visual that answers it.</p>
+<section class="mark prove"><h2 id="prove-it"><span class="mark-chip">PROVE IT</span> Prove it</h2>
+<p>Run these two queries in psql after step 20. Clear both filters in Metabase first, and compare. Copy their output into your evidence.</p>
+<pre tabindex="0"><code class="language-sql">SELECT ds.campus, SUM(fe.enrollment_count) AS enrollments
+FROM fact_enrollment fe
+JOIN dim_student ds ON fe.student_key = ds.student_key
+GROUP BY ROLLUP (ds.campus)
+ORDER BY ds.campus;
+
+SELECT SUM(fe.enrollment_count) AS total_enrollments,
+       COUNT(*) FILTER (WHERE fe.grade IS NULL AND dd.full_date &lt; '2025-02-01') AS missing_grades
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key;
+</code></pre>
+<p><span class="expect"><b class="expect-label">You should see</b> <code>Unknown | 11</code>, so the campus chart hides nobody. Then the total row: psql prints <code>| 73</code>, and DBeaver shows [NULL] in its first cell. Then <code>73 | 4</code>: the two number cards with no filter.</span></p>
+</section><section class="mark break"><h2 id="break-it"><span class="mark-chip">BREAK IT</span> Break it</h2>
+<p>First, build the missing-grades card without the filter on ended terms. This is the query it asks.</p>
+<pre tabindex="0"><code class="language-sql">SELECT COUNT(*) AS missing_grades
+FROM fact_enrollment fe
+WHERE fe.grade IS NULL;
+</code></pre>
+<p>You see <code>18</code>: the card also counts the 14 allowed blanks of the term still running. Compare it with step 14, which returns 4. The fix: keep the filter on Full Date, before <code>2025-02-01</code>.</p>
+<p>Second, leave the academic year filter on 2024/2025, and read the card called Total enrollments. This is the query it asks.</p>
+<pre tabindex="0"><code class="language-sql">SELECT SUM(fe.enrollment_count) AS total_enrollments
+FROM fact_enrollment fe
+JOIN dim_date dd ON fe.date_key = dd.date_key
+WHERE dd.academic_year = '2024/2025';
+</code></pre>
+<p>You see <code>52</code>: a true number for one year, under a title that a reader takes for all years. To check, look at the filters above the cards before you read any number. The fix: clear the filter, and the card shows 73 again.</p>
+</section><section class="mark restore"><h2 id="if-your-result-is-wrong"><span class="mark-chip">IF WRONG</span> If your result is wrong</h2>
+<p>First, check the warehouse. If step 14 does not show <code>73 | 4</code>, restore the warehouse again, as in Before you start. Then do step 2 again, and open the dashboard again. Metabase asks the warehouse each time, so the cards change too.</p>
+<p>If a card is still wrong, the correct output of today is in <code>reference/</code>.</p>
+<ul>
+<li><a href="reference/d6_question_recipes.html">d6_question_recipes.md</a> lists the choices for every question and both filters, so you can compare them with yours.</li>
+<li><a href="reference/d6_dashboard.svg">d6_dashboard.svg</a> is a drawing of the finished dashboard with no filter on. It is not a screenshot, so your screen looks different, but the numbers are the same.</li>
+<li><a href="reference/d6_dashboard_checks.sql">d6_dashboard_checks.sql</a> gives every card's numbers, under every filter value. To see them, type this at the <code>thara=#</code> prompt:</li>
+</ul>
+<p><code class="long">\i ../days/day-6/reference/d6_dashboard_checks.sql</code></p>
+<p>psql prints each result under its filter and its card. The files are in <code>days\day-6\reference</code>. You may use them whenever you need to, and they cost you no marks. One bad result never blocks the rest of the module.</p>
+<p>If you forget your Metabase password, close Metabase's window and delete the folder <code>data\metabase</code> in your kit folder. Then start Metabase again, and make a new account. This deletes your questions and dashboards in Metabase. It never touches the warehouse.</p>
+<p>If Metabase does not start at all, do steps 2, 5, 7, 9, 11, 14, 18 and 19 in psql. Write each number beside its visual on your sketch. Then build the dashboard when Metabase runs, with the numbers already checked.</p>
+</section><h2 id="todays-deliverable">Today's deliverable</h2>
+<p>The plan names it: published interactive dashboard with five visuals and filters.</p>
+<p>That is one dashboard, made by you alone. Published means saved in the collection Dean of Academic Affairs, not in your personal collection. Anyone who signs in to your Metabase finds it there. Your Metabase runs on your own computer, so you show it to others with your screenshots. Interactive means that the two filters change every card.</p>
+<section class="mark evidence"><h2 id="evidence"><span class="mark-chip">EVIDENCE</span> Evidence</h2>
+<p>Keep these in folder <code>day-6</code> of your evidence repository. <a href="../../getting-started.html#your-evidence-repository">Getting started</a> shows how to make it.</p>
+<ul>
+<li><code>no-filter.png</code>: the dashboard with no filter on.</li>
+<li><code>year-2023-2024.png</code> and <code>year-2024-2025.png</code>: the dashboard with each academic year.</li>
+<li><code>business.png</code> and <code>computing.png</code>: the dashboard with each department.</li>
+<li><code>dashboard-checks.txt</code>: the output of steps 14, 18 and 19, then of Prove it. To copy from the psql window, drag across the text with the mouse, then press Enter. Paste into Notepad, and save the file in your <code>work</code> folder before you upload it.</li>
+</ul>
+<p>To save a screenshot, click the small picture that Windows shows after you drag. Then press Ctrl+S, and save it in your <code>work</code> folder under its name.</p>
+</section><h2 id="thara-connection">Thara connection</h2>
+<p>The Dean asked which courses grow, and where to open another intake. Your dashboard answers on one page: 52 enrollments after 21, and Database Systems at the top with 18. The Registrar will look at the campus chart first, to see that Unknown is still there. The Head of Computing will set the department filter, and ask for a dashboard of his own.</p>
+
+<section class="resources" aria-labelledby="h-res"><h2 id="h-res">Everything for this lab</h2><ul><li><a href="slides/day-6-lab.pdf">Slides for this lab (PDF)</a></li><li><a href="plays/p6-words.html">Words ladder: the day&#x27;s twelve words</a> (practice)</li><li><a href="plays/p6-1-the-card-that-said-52.html">The card that said 52</a> (practice)</li><li><a href="plays/p6-2-build-the-question.html">Build the question</a> (practice)</li><li><a href="plays/p6-quiz.html">Day quiz: nine Thara situations</a> (practice)</li></ul></section><div class="progress-box"><button class="btn" type="button" data-progress="d6l">Mark this lab as done</button><span class="progress-note">A record for you, saved only on this device. It never locks or unlocks anything.</span></div><nav class="pager" aria-label="Page navigation"><span>Previous: <a href="../../days/day-6/notes.html">Day 6 theory</a></span><span><a href="index.html">Day 6</a></span><span></span></nav>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<p class="author">&copy; Niranga Dharmaratna, School of Computing &amp; Engineering, National Institute of Business Management</p>
+<p>Content licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>; code licensed MIT; Open Sans under the SIL Open Font Licence.</p>
+<p>Dates and submissions are announced for your cohort. The Thara Institute of Computing is fictional.</p>
+<p>Anything you mark as done is saved only on this device. Nothing leaves it.</p>
+</div></footer>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

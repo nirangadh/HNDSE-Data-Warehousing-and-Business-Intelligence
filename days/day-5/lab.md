@@ -204,11 +204,11 @@ Work on your own, on paper. The group sketch from the theory session was practic
 - Which five courses have the most enrollments?
 - What are the total enrollments, and how many grades are missing for terms that have ended?
 
-For each question, draw one visual. Beside it, write the question, the measure, the grouping, the kind of chart, and the step whose query gives its numbers. For the KPI card, write its target too.
+For each question, draw one visual. Beside it, write the question, the measure, the grouping, the kind of chart, and the step whose query gives its numbers. For the missing-grades card, write its target too.
 
-![A dashboard sketch on one page. At the top, the title, the Dean's decision and two filters, academic year and department. Below them, five boxes, one per visual. The first is filled in as an example: a line chart of enrollments by term, from step 7. The others list what to write: question, measure, grouping, chart and step. The fifth box holds two KPI cards: total enrollments, and missing grades with the target 0.](img/dashboard-sketch.svg "One page, five visuals, two filters. Day 6 builds it.")
+![A dashboard sketch on one page. At the top, the title, the Dean's decision and two filters, academic year and department. Below them, five boxes, one per visual. The first is filled in as an example: a line chart of enrollments by term, from step 7. The others list what to write: question, measure, grouping, chart and step. The fifth box holds two number cards: total enrollments, and missing grades with the target 0.](img/dashboard-sketch.svg "One page, five visuals, two filters. Day 6 builds it.")
 
-You are finished when one page holds five visuals, each with its question, measure, grouping, chart and step, and the two filters. If you are stuck, reuse today's steps: 7 for the trend, 9 and 11 for the bars and the top five. The KPI cards are in the notes, Idea 2.
+You are finished when one page holds five visuals, each with its question, measure, grouping, chart and step, and the two filters. If you are stuck, reuse today's steps: 7 for the trend, 9 and 11 for the bars and the top five. The number cards are in the notes, Idea 2.
 
 ## Prove it
 
@@ -270,4 +270,4 @@ Keep these in folder `day-5` of your evidence repository. [Getting started](../.
 
 ## Thara connection
 
-The Dean asked for totals by department, by campus and in total. Step 11 gives all three in one pass, and each adds up to 73. The Registrar can now tell a grade not entered yet from a total. Tomorrow, the Dean's dashboard reads these same rows.
+The Dean asked for totals by department, by campus and in total. Step 11 gives all three in one pass, and each adds up to 73. The Registrar can now tell a grade not entered yet from a total. On Day 6, the Dean's dashboard reads these same rows.

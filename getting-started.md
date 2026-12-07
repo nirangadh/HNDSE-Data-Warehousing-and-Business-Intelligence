@@ -123,9 +123,14 @@ A notebook is a page of cells. Each cell holds code, and its output appears belo
 
 ## Metabase, the first time
 
-Metabase asks you to create an account the first time. It stays on your computer. Use any name and an address such as `you@thara.example`. Choose a password you will remember.
+Metabase asks you to create an account the first time. It stays on your computer.
 
-To add the warehouse, choose **PostgreSQL**. Type host `localhost`, port `15432` or the number you set, database `thara` and user `postgres`. Leave the password empty.
+1. Use your name, and an address such as `you@thara.example`. Never use your own email address.
+2. Choose a password of 15 characters or more, with at least one digit. Keep it somewhere safe.
+3. If Metabase asks to collect usage data, turn that off.
+4. If it asks for your data, choose to add it later. The Day 6 lab sheet shows how to add the warehouse.
+
+The warehouse's settings are the ones every tool uses: host `localhost`, port `15432` or the number you set, database `thara` and user `postgres`. Leave the password empty. Choose schema `warehouse` only.
 
 ## When you finish
 

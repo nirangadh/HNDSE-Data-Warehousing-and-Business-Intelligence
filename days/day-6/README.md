@@ -2,7 +2,13 @@
 
 ## Materials
 
-Files appear here before the teaching day.
+- [Theory slides: Data visualisation](slides/day-6-theory.pdf) (PDF)
+- [Lab slides: Build the dashboard](slides/day-6-lab.pdf) (PDF)
+- [Notes](notes.md): read before the lab
+- [Lab sheet](lab.md): steps, prove it, break it, and what to do if your result is wrong
+- The correct output, in reference: [d6_dashboard.svg](reference/d6_dashboard.svg), [d6_dashboard_checks.sql](reference/d6_dashboard_checks.sql), [d6_question_recipes.html](reference/d6_question_recipes.html), [d6_question_recipes.md](reference/d6_question_recipes.md)
+- Interactive visuals. They run in the browser: open them from the [course website](https://nirangadh.github.io/HNDSE-Data-Warehousing-and-Business-Intelligence/days/day-6/), because GitHub shows them as code.
+  - [Chart chooser](artefacts/chart-chooser.html)
 
 ## Theory: Data visualisation
 
@@ -26,12 +32,12 @@ Files appear here before the teaching day.
 
 **Read:**
 
-- The Metabase documentation on [questions](https://www.metabase.com/docs/latest/questions/introduction), [visualising results](https://www.metabase.com/docs/latest/questions/visualizations/visualizing-results) and [dashboard filters](https://www.metabase.com/docs/latest/dashboards/filters).
+- The Metabase documentation on [questions](https://www.metabase.com/docs/v0.64/questions/introduction), [visualising results](https://www.metabase.com/docs/v0.64/questions/visualizations/visualizing-results) and [dashboard filters](https://www.metabase.com/docs/v0.64/dashboards/filters).
 - To read them offline, open each page while you have internet. Press Ctrl+P, choose Save as PDF, and save the file in your kit folder.
 
-**Self-check:** The notes' Self-Check asks one question per idea: chart choice, a dashboard for a role, misleading charts. From the lab, explain why one filter changes every visual.
+**Self-check:** The notes' Self-Check asks one question per idea: chart choice, a dashboard for a role, misleading charts. From the lab, explain why one filter changes every card.
 
 **Tasks:**
 
 - Coursework: build the clinic dashboard with three visuals and one filter.
-- Coursework: the clinic dashboard.
+- Keep your Metabase account and password. Day 7 uses them again.

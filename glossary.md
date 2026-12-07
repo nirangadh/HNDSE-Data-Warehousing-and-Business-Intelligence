@@ -251,3 +251,53 @@ People asking their own questions of one governed warehouse in a BI tool, withou
 ### governance
 Who owns what in BI: the warehouse team owns the definitions, and the users own their questions.
 *Thara example:* One fact row is one enrollment, whoever asks the question.
+
+## Day 6
+
+### visual encoding
+The way a number becomes something you can see: a position, a length, an angle, an area or a colour.
+*Thara example:* A bar chart turns the 18 enrollments of Database Systems into the length of a bar.
+
+### line chart
+Points joined by a line, with time in order on the horizontal axis. It shows how a number changes over time.
+*Thara example:* Enrollments per term: 10, 11, 31 and 21, from left to right.
+
+### bar chart
+One bar for each category, all starting from zero, so the reader compares lengths. Its bars can stand up or lie on their side.
+*Thara example:* Enrollments per campus: Colombo 24, Kandy 18, Online 20 and Unknown 11.
+
+### pie chart
+A circle cut into slices, one for each part of a whole. Slices of similar size are hard to compare.
+*Thara example:* In a pie of enrollments per course, the slices of 10 and 8 look alike.
+
+### query builder
+The part of Metabase where you choose a table, a measure and a grouping, and Metabase writes the SQL.
+*Thara example:* Choose Fact Enrollment, the sum of Enrollment Count, and Campus. Metabase draws four bars.
+
+### dashboard
+One page of visuals, built for one role and the decisions that role makes.
+*Thara example:* The Dean's dashboard has five visuals and two filters.
+
+### dashboard filter
+A choice at the top of a dashboard. It narrows the question that every connected card asks, and it changes nothing in the warehouse.
+*Thara example:* With the academic year filter on 2023/2024, the total changes from 73 to 21.
+
+### metric card
+One number on its own, with no target. It tells the reader how many, not whether that is good or bad.
+*Thara example:* Total enrollments, 73.
+
+### KPI card
+One number shown with its target, so the reader sees at once whether to act.
+*Thara example:* Missing grades for ended terms, 4, with the target 0 in the card's title.
+
+### misleading chart
+A chart that gives the reader a wrong idea, even when every number in it is correct.
+*Thara example:* A campus chart without the Unknown campus adds up to 62 enrollments, not 73.
+
+### truncated axis
+An axis that does not start at zero. On a bar chart it makes differences look larger than they are.
+*Thara example:* On an axis that starts at 10, Colombo's bar is 14 times as tall as Unknown's.
+
+### filter state
+Which filters are on, and what each one is set to. A reader needs it to understand any number on a dashboard.
+*Thara example:* A total of 52 means 2024/2025 only, because the academic year filter is on.
